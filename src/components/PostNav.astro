@@ -1,0 +1,250 @@
+---
+export interface Props {
+  currentPath?: string;
+  frontmatterPrev?: { title: string; link: string; badge?: string };
+  frontmatterNext?: { title: string; link: string; badge?: string };
+}
+
+const { currentPath = '', frontmatterPrev, frontmatterNext } = Astro.props;
+
+// 规范化当前路径 (去掉末尾斜杠)
+const cleanPath = currentPath.replace(/\/$/, '') || '/';
+
+// 专栏定义列表
+interface SeriesItem {
+  path: string;
+  aliases?: string[];
+  title: string;
+  badge: string;
+}
+
+interface SeriesDefinition {
+  name: string;
+  indexUrl: string;
+  type: 'chapter' | 'article' | 'lab';
+  items: SeriesItem[];
+}
+
+const seriesList: SeriesDefinition[] = [
+  {
+    name: 'OSTEP 逐章零跳步精读',
+    indexUrl: '/books',
+    type: 'chapter',
+    items: [
+      {
+        path: '/books/ostep-guide',
+        title: 'OSTEP 导读：为什么这是最好的 OS 入门书',
+        badge: '教材总览',
+      },
+      {
+        path: '/books/ostep-ch02-intro',
+        title: '第 1-3 章 · 导论基石、4大代码实验与设计哲学',
+        badge: '第 1-3 章',
+      },
+      {
+        path: '/books/ostep-ch04-process',
+        title: '第 4 章 · 进程的抽象、机器状态与生命周期全细节',
+        badge: '第 4 章',
+      },
+      {
+        path: '/books/ostep-ch05-process-api',
+        title: '第 5 章 · 进程 API 全解 (fork/exec/wait 与重定向魔法)',
+        badge: '第 5 章',
+      },
+      {
+        path: '/books/ostep-ch06-direct-execution',
+        aliases: ['/books/ostep-cpu-virtualization'],
+        title: '第 6 章 · 受限直接执行机制（LDE）与上下文切换全细节',
+        badge: '第 6 章',
+      },
+      {
+        path: '/books/ostep-ch07-scheduling-intro',
+        title: '第 7 章 · CPU 调度基础、度量指标与经典策略全推演',
+        badge: '第 7 章',
+      },
+      {
+        path: '/books/ostep-ch08-mlfq',
+        title: '第 8 章 · 多级反馈队列（MLFQ）设计哲学与防作弊规则',
+        badge: '第 8 章',
+      },
+      {
+        path: '/books/ostep-ch09-lottery',
+        title: '第 9 章 · 比例份额调度之彩票调度、步长与 Linux CFS',
+        badge: '第 9 章',
+      },
+      {
+        path: '/books/ostep-ch10-multiprocessor',
+        title: '第 10 章 · 多处理器调度（Multiprocessor）与缓存一致性',
+        badge: '第 10 章',
+      },
+      {
+        path: '/books/ostep-ch13-address-spaces',
+        title: '第 13 章 · 地址空间抽象与内存虚拟化三大目标',
+        badge: '第 13 章',
+      },
+      {
+        path: '/books/ostep-ch14-memory-api',
+        title: '第 14 章 · 内存操作 API 避坑指南与 7 大致命错误全景剖析',
+        badge: '第 14 章',
+      },
+    ],
+  },
+  {
+    name: 'MIT 6.S081 / xv6 实战专栏',
+    indexUrl: '/courses',
+    type: 'lab',
+    items: [
+      {
+        path: '/courses/mit-6s081-overview',
+        title: 'MIT 6.S081 课程总览与自学路线',
+        badge: '课程导览',
+      },
+      {
+        path: '/courses/mit-6s081-walkthrough-guide',
+        title: 'MIT 6.S081 11 个实验全景依赖与通关指南',
+        badge: '实验通关',
+      },
+      {
+        path: '/projects/xv6-lab0-utilities',
+        title: 'xv6 本地开发环境搭建与 Lab 0 Utilities 实战全解',
+        badge: 'Lab 0 实操',
+      },
+      {
+        path: '/courses/mit-6s081-lab1-system-calls',
+        title: '深入内核态第一战：MIT 6.S081 Lab 1 System Calls 源码级全解',
+        badge: 'Lab 1 源码',
+      },
+      {
+        path: '/projects/kernel-debugging-guide',
+        title: '内核调试生存指南：GDB + QEMU 深度实战',
+        badge: '调试基建',
+      },
+    ],
+  },
+  {
+    name: '自学方法论与横向选型',
+    indexUrl: '/roadmap',
+    type: 'article',
+    items: [
+      {
+        path: '/roadmap/self-study-guide',
+        title: '操作系统自学实战方法论：从零基础真正走到手写内核',
+        badge: '自学方法论',
+      },
+      {
+        path: '/reviews/os-materials-comparison',
+        title: '主流操作系统教材与课程横向深度对比：从入门到进阶如何选？',
+        badge: '横向对比',
+      },
+    ],
+  },
+];
+
+// 查找当前页面所属专栏与索引位置
+let currentSeries: SeriesDefinition | null = null;
+let currentIndex = -1;
+
+for (const s of seriesList) {
+  const idx = s.items.findIndex(
+    (item) => item.path === cleanPath || (item.aliases && item.aliases.includes(cleanPath))
+  );
+  if (idx !== -1) {
+    currentSeries = s;
+    currentIndex = idx;
+    break;
+  }
+}
+
+// 计算上一个和下一个
+let prevItem: { title: string; link: string; badge?: string } | null = null;
+let nextItem: { title: string; link: string; badge?: string } | null = null;
+
+if (frontmatterPrev) {
+  prevItem = frontmatterPrev;
+} else if (currentSeries && currentIndex > 0) {
+  const item = currentSeries.items[currentIndex - 1];
+  prevItem = {
+    title: item.title,
+    link: item.path,
+    badge: item.badge,
+  };
+}
+
+if (frontmatterNext) {
+  nextItem = frontmatterNext;
+} else if (currentSeries && currentIndex >= 0 && currentIndex < currentSeries.items.length - 1) {
+  const item = currentSeries.items[currentIndex + 1];
+  nextItem = {
+    title: item.title,
+    link: item.path,
+    badge: item.badge,
+  };
+}
+
+const prevLabel = currentSeries?.type === 'chapter' ? '上一章' : currentSeries?.type === 'lab' ? '上一实验' : '上一篇';
+const nextLabel = currentSeries?.type === 'chapter' ? '下一章' : currentSeries?.type === 'lab' ? '下一实验' : '下一篇';
+---
+
+{/* 仅在有上一章、下一章或属于专栏时渲染导航组件 */}
+{(prevItem || nextItem || currentSeries) && (
+  <nav class="post-nav-wrapper" aria-label="文章上下篇导航">
+    <div class="post-nav-grid">
+      {prevItem ? (
+        <a href={prevItem.link} class="post-nav-card prev-card">
+          <div class="post-nav-meta">
+            <svg class="post-nav-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            <span class="post-nav-label">{prevLabel}</span>
+            {prevItem.badge && <span class="post-nav-badge">{prevItem.badge}</span>}
+          </div>
+          <div class="post-nav-title">{prevItem.title}</div>
+        </a>
+      ) : (
+        <div class="post-nav-empty">
+          {currentSeries && (
+            <a href={currentSeries.indexUrl} class="post-nav-catalog-card">
+              <span class="catalog-icon">📑</span>
+              <span class="catalog-text">本篇已是专栏起始篇 · 查看专栏目录</span>
+            </a>
+          )}
+        </div>
+      )}
+
+      {nextItem ? (
+        <a href={nextItem.link} class="post-nav-card next-card">
+          <div class="post-nav-meta">
+            {nextItem.badge && <span class="post-nav-badge">{nextItem.badge}</span>}
+            <span class="post-nav-label">{nextLabel}</span>
+            <svg class="post-nav-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </div>
+          <div class="post-nav-title">{nextItem.title}</div>
+        </a>
+      ) : (
+        <div class="post-nav-empty">
+          {currentSeries && (
+            <a href={currentSeries.indexUrl} class="post-nav-catalog-card">
+              <span class="catalog-icon">🎉</span>
+              <span class="catalog-text">本专栏当前内容已读完 · 返回专栏主页</span>
+            </a>
+          )}
+        </div>
+      )}
+    </div>
+
+    {currentSeries && (
+      <div class="post-nav-footer">
+        <a href={currentSeries.indexUrl} class="post-nav-all-link">
+          <span>📚 收录于专栏「{currentSeries.name}」</span>
+          <span class="dot">·</span>
+          <span>第 {currentIndex + 1} / {currentSeries.items.length} 篇</span>
+          <span class="arrow">→</span>
+        </a>
+      </div>
+    )}
+  </nav>
+)}

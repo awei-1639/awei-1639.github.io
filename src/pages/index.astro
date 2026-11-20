@@ -1,0 +1,375 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="首页">
+  <section class="hero-section">
+    <div class="hero-badge">
+      <span class="hero-badge-dot"></span>
+      <span>KERNEL · VIRTUALIZATION · ARCHITECTURE</span>
+    </div>
+    <h1 class="hero-title">探索操作系统底层的运转机理</h1>
+    <p class="hero-subtitle">
+      从零开始，系统学习操作系统。不背面试八股，只求真正弄懂——以理论推演立基，在真实内核代码中见真章。
+    </p>
+
+    <!-- 4 大核心特色板块卡片 -->
+    <div class="topic-grid">
+      <a href="/books" class="topic-card">
+        <span class="topic-icon">📚</span>
+        <span class="topic-title">经典教材导读</span>
+        <span class="topic-desc">OSTEP、恐龙书、CS:APP 逐章剖析</span>
+      </a>
+      <a href="/courses" class="topic-card">
+        <span class="topic-icon">🎓</span>
+        <span class="topic-title">顶级公开课</span>
+        <span class="topic-desc">MIT 6.S081、NJU 蒋炎岩 OS</span>
+      </a>
+      <a href="/projects" class="topic-card">
+        <span class="topic-icon">🛠️</span>
+        <span class="topic-title">动手改内核</span>
+        <span class="topic-desc">xv6-riscv 实验、Rust 写 OS</span>
+      </a>
+      <a href="/roadmap" class="topic-card">
+        <span class="topic-icon">🧭</span>
+        <span class="topic-title">全景学习路线</span>
+        <span class="topic-desc">从前置基础到深入 Linux 内核</span>
+      </a>
+    </div>
+  </section>
+
+  <section>
+    <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 0.5rem;">
+      <h2 style="font-size: 1.35rem; font-weight: 700; color: #0f172a;">精选与最新文章</h2>
+      <span style="font-size: 0.85rem; color: #94a3b8; font-family: var(--font-mono);">UPDATED RECENTLY</span>
+    </div>
+
+    <ul class="post-list">
+      <li>
+        <a href="/roadmap/self-study-guide" class="post-card" style="border-color: rgba(37, 99, 235, 0.4); background: linear-gradient(to right, #eff6ff 0%, #ffffff 100%);">
+          <div class="post-card-header">
+            <span class="post-category-badge" style="background: #2563eb; color: #ffffff; border: none;">⭐ 必读旗舰指南</span>
+            <span>2025-11-20</span>
+          </div>
+          <div class="post-title">
+            <span>操作系统自学实战方法论：从零基础真正走到手写内核</span>
+            <span class="post-arrow" style="color: #2563eb;">→</span>
+          </div>
+          <p class="post-excerpt">
+            彻底告别死记八股与盲目啃 Linux 的误区，为你构建一套“理论推导 + 内核改写 + 状态机思维”的完整自学心智模型与自救军规。
+          </p>
+          <div class="tags">
+            <span class="tag">#方法论</span>
+            <span class="tag">#自学路线</span>
+            <span class="tag">#内核实战</span>
+          </div>
+        </a>
+      </li>
+
+      <li>
+        <a href="/books/ostep-ch02-intro" class="post-card">
+          <div class="post-card-header">
+            <span class="post-category-badge">导论基石</span>
+            <span>2025-11-20</span>
+          </div>
+          <div class="post-title">
+            <span>OSTEP 第 1-3 章精读：操作系统导论、4个震撼的代码实验与设计哲学全解</span>
+            <span class="post-arrow">→</span>
+          </div>
+          <p class="post-excerpt">
+            绝不跳过前置细节！深入剖析 OSTEP 宏观导论，手把手推演 4 个颠覆直觉的 C 语言实验（CPU 虚拟化、内存同地址隔离、并发竞态 Bug、持久化），并梳理操作系统的设计目标与百年演进史。
+          </p>
+          <div class="tags">
+            <span class="tag">#OSTEP</span>
+            <span class="tag">#第1-3章</span>
+            <span class="tag">#导论基石</span>
+            <span class="tag">#四大代码实验</span>
+          </div>
+        </a>
+      </li>
+
+      <li>
+        <a href="/books/ostep-ch04-process" class="post-card">
+          <div class="post-card-header">
+            <span class="post-category-badge">教材精读</span>
+            <span>2025-11-20</span>
+          </div>
+          <div class="post-title">
+            <span>OSTEP 第 4 章精读：进程的抽象、机器状态与生命周期全细节</span>
+            <span class="post-arrow">→</span>
+          </div>
+          <p class="post-excerpt">
+            不跳过任何技术细节！从磁盘二进制到内存加载、机器状态构成、三大状态转移流转、PCB 结构体源码，以及僵尸进程与孤儿进程的底层机制。
+          </p>
+          <div class="tags">
+            <span class="tag">#OSTEP</span>
+            <span class="tag">#第4章</span>
+            <span class="tag">#进程抽象</span>
+            <span class="tag">#PCB源码</span>
+          </div>
+        </a>
+      </li>
+
+      <li>
+        <a href="/books/ostep-ch05-process-api" class="post-card">
+          <div class="post-card-header">
+            <span class="post-category-badge">教材精读</span>
+            <span>2025-11-20</span>
+          </div>
+          <div class="post-title">
+            <span>OSTEP 第 5 章精读：进程 API 全解 —— fork、exec、wait 与重定向魔法</span>
+            <span class="post-arrow">→</span>
+          </div>
+          <p class="post-excerpt">
+            一次搞懂 Unix 进程控制三剑客！深度剖析 fork() 复制与写时复制 COW、wait() 状态回收、exec() 内存覆盖机制，以及为何解耦 fork 与 exec 创造了重定向与管道的奇迹。
+          </p>
+          <div class="tags">
+            <span class="tag">#OSTEP</span>
+            <span class="tag">#第5章</span>
+            <span class="tag">#fork</span>
+            <span class="tag">#exec</span>
+            <span class="tag">#wait</span>
+          </div>
+        </a>
+      </li>
+
+      <li>
+        <a href="/books/ostep-ch06-direct-execution" class="post-card">
+          <div class="post-card-header">
+            <span class="post-category-badge">理论精读</span>
+            <span>2025-11-20</span>
+          </div>
+          <div class="post-title">
+            <span>OSTEP 第 6 章精读：受限直接执行机制（LDE）与上下文切换全细节</span>
+            <span class="post-arrow">→</span>
+          </div>
+          <p class="post-excerpt">
+            操作系统是如何做到既让程序全速在物理 CPU 上飞驰，又能在它犯错时一把将它揪住的？深入推演受限直接执行（LDE）、硬件陷入表与时钟中断协作机制。
+          </p>
+          <div class="tags">
+            <span class="tag">#OSTEP</span>
+            <span class="tag">#第6章</span>
+            <span class="tag">#CPU虚拟化</span>
+            <span class="tag">#LDE</span>
+          </div>
+        </a>
+      </li>
+
+      <li>
+        <a href="/books/ostep-ch07-scheduling-intro" class="post-card">
+          <div class="post-card-header">
+            <span class="post-category-badge">理论精读</span>
+            <span>2025-11-20</span>
+          </div>
+          <div class="post-title">
+            <span>OSTEP 第 7 章精读：CPU 调度基础、度量指标与经典策略全推演</span>
+            <span class="post-arrow">→</span>
+          </div>
+          <p class="post-excerpt">
+            从 5 大工作负载假设的逐步打破，到周转时间与响应时间的经典博弈！甘特图手推 FIFO（护航效应）、SJF、STCF（抢占最优）、Round Robin（轮转权衡）以及 I/O 重叠并发利用。
+          </p>
+          <div class="tags">
+            <span class="tag">#OSTEP</span>
+            <span class="tag">#第7章</span>
+            <span class="tag">#CPU调度</span>
+            <span class="tag">#FIFO</span>
+            <span class="tag">#RoundRobin</span>
+          </div>
+        </a>
+      </li>
+
+      <li>
+        <a href="/books/ostep-ch08-mlfq" class="post-card">
+          <div class="post-card-header">
+            <span class="post-category-badge">理论精读</span>
+            <span>2025-11-20</span>
+          </div>
+          <div class="post-title">
+            <span>OSTEP 第 8 章精读：调度机制之多级反馈队列（MLFQ）设计哲学与防作弊规则</span>
+            <span class="post-arrow">→</span>
+          </div>
+          <p class="post-excerpt">
+            现代操作系统调度的无冕之王！从无水晶球的困境出发，推演 5 大黄金法则、饥饿问题、利用 I/O 漏洞作弊的攻击场景与防作弊配额记账重构。
+          </p>
+          <div class="tags">
+            <span class="tag">#OSTEP</span>
+            <span class="tag">#第8章</span>
+            <span class="tag">#MLFQ</span>
+            <span class="tag">#防作弊</span>
+          </div>
+        </a>
+      </li>
+
+      <li>
+        <a href="/books/ostep-ch09-lottery" class="post-card">
+          <div class="post-card-header">
+            <span class="post-category-badge">理论精读</span>
+            <span>2025-11-20</span>
+          </div>
+          <div class="post-title">
+            <span>OSTEP 第 9 章精读：比例份额调度之彩票调度、步长调度与 Linux CFS</span>
+            <span class="post-arrow">→</span>
+          </div>
+          <p class="post-excerpt">
+            操作系统的公平之秤！深入剖析随机化彩票机制（货币、转让、通胀），对比确定性步长调度（Stride Scheduling）的数学证明，并揭开 Linux CFS 的底层机制。
+          </p>
+          <div class="tags">
+            <span class="tag">#OSTEP</span>
+            <span class="tag">#第9章</span>
+            <span class="tag">#比例份额调度</span>
+            <span class="tag">#彩票调度</span>
+            <span class="tag">#Linux CFS</span>
+          </div>
+        </a>
+      </li>
+
+      <li>
+        <a href="/books/ostep-ch10-multiprocessor" class="post-card">
+          <div class="post-card-header">
+            <span class="post-category-badge">CPU虚拟化完结</span>
+            <span>2025-11-20</span>
+          </div>
+          <div class="post-title">
+            <span>OSTEP 第 10 章精读：多处理器调度（Multiprocessor Scheduling）与缓存一致性</span>
+            <span class="post-arrow">→</span>
+          </div>
+          <p class="post-excerpt">
+            多核时代的调度终局！深入硬件私有 L1 缓存、MESI 总线嗅探与缓存亲和性，推演单队列调度（SQMS）的锁竞争瓶颈，对比多队列调度（MQMS）与工作窃取（Work Stealing）算法。
+          </p>
+          <div class="tags">
+            <span class="tag">#OSTEP</span>
+            <span class="tag">#第10章</span>
+            <span class="tag">#多处理器调度</span>
+            <span class="tag">#MESI</span>
+          </div>
+        </a>
+      </li>
+
+      <li>
+        <a href="/books/ostep-ch13-address-spaces" class="post-card" style="border-color: rgba(37, 99, 235, 0.4); background: linear-gradient(to right, #eff6ff 0%, #ffffff 100%);">
+          <div class="post-card-header">
+            <span class="post-category-badge" style="background: #2563eb; color: #ffffff; border: none;">第 13 章 · 内存开篇</span>
+            <span>2025-11-20</span>
+          </div>
+          <div class="post-title">
+            <span>OSTEP 第 13 章精读：地址空间抽象与内存虚拟化三大目标</span>
+            <span class="post-arrow" style="color: #2563eb;">→</span>
+          </div>
+          <p class="post-excerpt">
+            操作系统第二大支柱登场！从多道程序设计的物理内存危机，到地址空间（代码段、堆、栈）的宏大幻象，深入推演透明性、高效性与隔离性三大目标。
+          </p>
+          <div class="tags">
+            <span class="tag">#OSTEP</span>
+            <span class="tag">#第13章</span>
+            <span class="tag">#内存虚拟化</span>
+            <span class="tag">#地址空间</span>
+          </div>
+        </a>
+      </li>
+
+      <li>
+        <a href="/books/ostep-ch14-memory-api" class="post-card">
+          <div class="post-card-header">
+            <span class="post-category-badge">实操避坑</span>
+            <span>2025-11-20</span>
+          </div>
+          <div class="post-title">
+            <span>OSTEP 第 14 章精读：内存操作 API 避坑指南与 7 大致命错误全景剖析</span>
+            <span class="post-arrow">→</span>
+          </div>
+          <p class="post-excerpt">
+            系统级 C 语言的生存法则！剖析栈与堆本质、malloc/free 隐藏头部元数据，手把手拆解 7 大致命内存错误并揭秘 brk、mmap 与 ASan 工具。
+          </p>
+          <div class="tags">
+            <span class="tag">#OSTEP</span>
+            <span class="tag">#第14章</span>
+            <span class="tag">#内存API</span>
+            <span class="tag">#ASan</span>
+          </div>
+        </a>
+      </li>
+
+      <li>
+        <a href="/reviews/os-materials-comparison" class="post-card">
+          <div class="post-card-header">
+            <span class="post-category-badge">评测对比</span>
+            <span>2025-11-19</span>
+          </div>
+          <div class="post-title">
+            <span>主流操作系统教材与课程横向深度对比：从入门到进阶如何选？</span>
+            <span class="post-arrow">→</span>
+          </div>
+          <p class="post-excerpt">
+            横向对比 OSTEP、恐龙书、CS:APP、MIT 6.S081、NJU 蒋炎岩 OS、清华 rCore 的优缺点、实验难度与适用人群，附终极选型矩阵。
+          </p>
+          <div class="tags">
+            <span class="tag">#评测</span>
+            <span class="tag">#选型</span>
+            <span class="tag">#公开课</span>
+          </div>
+        </a>
+      </li>
+
+      <li>
+        <a href="/projects/xv6-lab0-utilities" class="post-card">
+          <div class="post-card-header">
+            <span class="post-category-badge">动手项目</span>
+            <span>2025-11-19</span>
+          </div>
+          <div class="post-title">
+            <span>动手写内核前哨：xv6-riscv 本地开发环境搭建与 Lab 0 实战全解</span>
+            <span class="post-arrow">→</span>
+          </div>
+          <p class="post-excerpt">
+            详细讲解在 macOS / Linux / WSL2 下配置 RISC-V 交叉编译链、QEMU 模拟器，并完整实现 Lab 0 中的 sleep, pingpong, primes, find, xargs。
+          </p>
+          <div class="tags">
+            <span class="tag">#xv6</span>
+            <span class="tag">#MIT 6.S081</span>
+            <span class="tag">#Lab 0</span>
+          </div>
+        </a>
+      </li>
+
+      <li>
+        <a href="/books/ostep-guide" class="post-card">
+          <div class="post-card-header">
+            <span class="post-category-badge">书籍讲解</span>
+            <span>2025-11-19</span>
+          </div>
+          <div class="post-title">
+            <span>OSTEP 导读：为什么这是最好的 OS 入门书</span>
+            <span class="post-arrow">→</span>
+          </div>
+          <p class="post-excerpt">
+            Operating Systems: Three Easy Pieces 以虚拟化、并发、持久化三大主线贯穿全书，免费在线阅读，配有丰富的模拟器练习。
+          </p>
+          <div class="tags">
+            <span class="tag">#OSTEP</span>
+            <span class="tag">#入门推荐</span>
+          </div>
+        </a>
+      </li>
+
+      <li>
+        <a href="/courses/mit-6s081-overview" class="post-card">
+          <div class="post-card-header">
+            <span class="post-category-badge">课程讲解</span>
+            <span>2025-11-19</span>
+          </div>
+          <div class="post-title">
+            <span>MIT 6.S081 课程概览与 Lab 攻略总纲</span>
+            <span class="post-arrow">→</span>
+          </div>
+          <p class="post-excerpt">
+            基于 xv6 教学内核的 MIT 经典操作系统工程课。每个 Lab 都要你亲手改内核代码，是学 OS 最有效的实战路径之一。
+          </p>
+          <div class="tags">
+            <span class="tag">#MIT 6.S081</span>
+            <span class="tag">#xv6</span>
+          </div>
+        </a>
+      </li>
+    </ul>
+  </section>
+</Base>

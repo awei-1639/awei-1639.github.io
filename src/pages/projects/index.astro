@@ -1,0 +1,55 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+
+<Base title="动手项目" description="xv6 改造、自己写 OS 的过程记录与实战指南">
+  <header class="page-header">
+    <h1>动手项目</h1>
+    <p class="subtitle">xv6 改造、blog_os、从零写 OS 的全过程记录与实战指南</p>
+  </header>
+
+  <ul class="post-list">
+    <li>
+      <a href="/projects/kernel-debugging-guide" class="post-card" style="border-color: rgba(37, 99, 235, 0.4); background: linear-gradient(to right, #eff6ff 0%, #ffffff 100%);">
+        <div class="post-card-header">
+          <span class="post-category-badge" style="background: #2563eb; color: #ffffff; border: none;">⭐ 调试基建指南</span>
+          <span>2025-11-20</span>
+        </div>
+        <div class="post-title">
+          <span>内核调试生存手册：使用 GDB + QEMU 单步探索内核第一秒</span>
+          <span class="post-arrow" style="color: #2563eb;">→</span>
+        </div>
+        <p class="post-excerpt">
+          告别 printf 盲盒调试！详解 QEMU 远程调试原理、GDB 高频核心指令、寄存器与内存检视技巧，以及排查内核 Panic 的标准姿势。
+        </p>
+        <div class="tags">
+          <span class="tag">#GDB</span>
+          <span class="tag">#QEMU</span>
+          <span class="tag">#内核调试</span>
+          <span class="tag">#基建实战</span>
+        </div>
+      </a>
+    </li>
+
+    <li>
+      <a href="/projects/xv6-lab0-utilities" class="post-card">
+        <div class="post-card-header">
+          <span class="post-category-badge">内核实操</span>
+          <span>2025-11-19</span>
+        </div>
+        <div class="post-title">
+          <span>动手写内核前哨：xv6-riscv 本地开发环境搭建与 Lab 0 实战全解</span>
+          <span class="post-arrow">→</span>
+        </div>
+        <p class="post-excerpt">
+          详细讲解在 macOS / Linux / WSL2 下配置 RISC-V 交叉编译链、QEMU 模拟器，并完整实现 Lab 0 中的 sleep, pingpong, primes, find, xargs。
+        </p>
+        <div class="tags">
+          <span class="tag">#xv6</span>
+          <span class="tag">#RISC-V</span>
+          <span class="tag">#Lab 0</span>
+        </div>
+      </a>
+    </li>
+  </ul>
+</Base>

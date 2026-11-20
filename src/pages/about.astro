@@ -1,0 +1,99 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="关于" description="关于 OS Learn 博客与作者">
+  <header class="page-header">
+    <h1>关于</h1>
+    <p class="subtitle">关于这个博客的初衷与我想传达的事</p>
+  </header>
+
+  <article class="prose">
+    <h2>写在前面</h2>
+    <p>
+      你好！欢迎来到 <strong>OS Learn</strong>。
+    </p>
+    <p>
+      这是一个专注于<strong>计算机操作系统（Operating Systems）</strong>深度学习的个人技术博客。
+      在这里，你看不到死记硬背的八股面试题清单，也不会有“3天速通操作系统”之类的速成承诺。
+    </p>
+    <p>
+      这里的每一篇文章、每一份实验解析，都围绕一个核心目标展开：<strong>弄清楚一个真实操作系统底层的齿轮究竟是如何咬合运转的</strong>。
+    </p>
+
+    <h2>为什么要有这个博客？</h2>
+    <p>
+      在学习操作系统的过程中，我发现中文互联网上存在一个明显的断层：
+    </p>
+    <ul>
+      <li><strong>一端是应试面试向的“八股文”：</strong>充斥着“进程与线程的区别”、“死锁产生的四个必要条件”等结论性背诵，缺乏系统机理的支撑。</li>
+      <li><strong>另一端是生硬直接的学术资料或源码断章：</strong>初学者面对数万行 Linux 源码或晦涩教材时无从下手，极易中途放弃。</li>
+    </ul>
+    <p>
+      而国际上最好的教学实践（如威斯康星大学的 OSTEP、MIT 6.S081/xv6、伯克利 CS162、南京大学蒋炎岩老师的 OS 课）早已证明：
+      <strong>理论推导 + 亲手写内核代码 + 调试真实状态机</strong>，才是真正掌握系统的正途。
+    </p>
+    <p>
+      我创建这个站点的初衷，就是想把这一条已被验证的最有效路线完整地梳理记录下来，成为一本结构清晰、可持续查阅的“系统进阶手札”。
+    </p>
+
+    <h2>内容版块规划</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>版块</th>
+          <th>定位</th>
+          <th>主要内容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="/books">书籍讲解</a></td>
+          <td>理论基石</td>
+          <td>OSTEP、恐龙书、《Modern Operating Systems》逐章导读与问题剖析</td>
+        </tr>
+        <tr>
+          <td><a href="/courses">课程讲解</a></td>
+          <td>实战进阶</td>
+          <td>MIT 6.S081 / 6.1810、NJU 蒋炎岩 OS 课程笔记与 Lab 深度解析</td>
+        </tr>
+        <tr>
+          <td><a href="/projects">动手项目</a></td>
+          <td>造轮子</td>
+          <td>xv6 功能扩展、Rust 编写内核（blog_os / rCore）、从零写 bootloader</td>
+        </tr>
+        <tr>
+          <td><a href="/reviews">评测对比</a></td>
+          <td>选型指南</td>
+          <td>教材难度横评、公开课侧重对比，帮助不同基础的同学避坑</td>
+        </tr>
+        <tr>
+          <td><a href="/roadmap">学习路线</a></td>
+          <td>导航地图</td>
+          <td>阶段性学习规划、从前置知识到深入真实 Linux 内核的完整指引</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>我的学习理念</h2>
+    <blockquote>
+      <p>“What I cannot create, I do not understand.” —— Richard Feynman</p>
+    </blockquote>
+    <p>
+      学习底层系统开发没有银弹，唯一的捷径就是：
+    </p>
+    <ol>
+      <li><strong>概念必须具象化：</strong>虚拟内存不只是个定义，它是多级页表、TLB 刷新和缺页中断处理例程；</li>
+      <li><strong>一定要用 GDB 单步单核走一遍内核流程：</strong>从 <code>kernelvec</code> 到中断返回，走一遍胜过看十篇博客；</li>
+      <li><strong>输出是最好的输入：</strong>用自己的语言把一个复杂机制讲清楚，才算真正理解。</li>
+    </ol>
+
+    <h2>联系与交流</h2>
+    <p>
+      如果你在阅读文章或调试实验的过程中发现了错误，或者有更好的解法与思考，欢迎交流探讨！
+    </p>
+    <p>
+      保持好奇，保持动手，一起探索内核的奥秘。
+    </p>
+  </article>
+</Base>

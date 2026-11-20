@@ -1,0 +1,48 @@
+---
+import '../styles/global.css';
+
+export interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = '从零开始，系统学习操作系统' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title} · OS Learn</title>
+  </head>
+  <body>
+    <header class="site-nav-wrapper">
+      <nav class="site-nav">
+        <a class="logo" href="/">
+          <span class="logo-chip">&gt;_</span>
+          <span class="logo-title">OS<span class="logo-accent">Learn</span></span>
+        </a>
+        <ul class="nav-links">
+          <li><a href="/books">书籍</a></li>
+          <li><a href="/courses">课程</a></li>
+          <li><a href="/projects">动手</a></li>
+          <li><a href="/reviews">评测</a></li>
+          <li><a href="/roadmap">路线</a></li>
+          <li><a href="/about">关于</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main class="container">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div>© 2025 OS Learn · 专注操作系统底层机理</div>
+      <div class="footer-quote">What I cannot create, I do not understand.</div>
+    </footer>
+  </body>
+</html>
