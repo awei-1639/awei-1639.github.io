@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
 
 export interface Props {
   title: string;
@@ -7,6 +9,8 @@ export interface Props {
 }
 
 const { title, description = '从零开始，系统学习操作系统' } = Astro.props;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://awei-1639.github.io');
+const fullTitle = `${title} · OS Learn`;
 ---
 
 <!doctype html>
@@ -15,34 +19,44 @@ const { title, description = '从零开始，系统学习操作系统' } = Astro
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL.href} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>{title} · OS Learn</title>
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL.href} />
+    <meta property="og:site_name" content="OS Learn" />
+    <meta property="og:locale" content="zh_CN" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+
+    <!-- Prevent FOUC for dark mode -->
+    <script is:inline>
+      (function() {
+        const t = localStorage.getItem('theme');
+        if (t) { document.documentElement.setAttribute('data-theme', t); }
+        else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
+
+    <title>{fullTitle}</title>
   </head>
   <body>
-    <header class="site-nav-wrapper">
-      <nav class="site-nav">
-        <a class="logo" href="/">
-          <span class="logo-chip">&gt;_</span>
-          <span class="logo-title">OS<span class="logo-accent">Learn</span></span>
-        </a>
-        <ul class="nav-links">
-          <li><a href="/books">书籍</a></li>
-          <li><a href="/courses">课程</a></li>
-          <li><a href="/projects">动手</a></li>
-          <li><a href="/reviews">评测</a></li>
-          <li><a href="/roadmap">路线</a></li>
-          <li><a href="/about">关于</a></li>
-        </ul>
-      </nav>
-    </header>
+    <a href="#main-content" class="skip-link">跳到主要内容</a>
 
-    <main class="container">
+    <Header currentPath={Astro.url.pathname} />
+
+    <main class="container" id="main-content">
       <slot />
     </main>
 
-    <footer class="site-footer">
-      <div>© 2025 OS Learn · 专注操作系统底层机理</div>
-      <div class="footer-quote">What I cannot create, I do not understand.</div>
-    </footer>
+    <Footer />
   </body>
 </html>

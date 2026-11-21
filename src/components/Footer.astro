@@ -1,0 +1,39 @@
+---
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div>&copy; {currentYear} OS Learn · 专注操作系统底层机理</div>
+  <div class="footer-quote">What I cannot create, I do not understand.</div>
+</footer>
+
+{/* Back to Top Button */}
+<button
+  class="back-to-top"
+  id="back-to-top"
+  type="button"
+  aria-label="返回顶部"
+  title="返回顶部"
+>
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="18 15 12 9 6 15"></polyline>
+  </svg>
+</button>
+
+<script>
+  const backToTopBtn = document.getElementById('back-to-top');
+
+  function toggleBackToTop() {
+    if (window.scrollY > 400) {
+      backToTopBtn?.classList.add('visible');
+    } else {
+      backToTopBtn?.classList.remove('visible');
+    }
+  }
+
+  window.addEventListener('scroll', toggleBackToTop, { passive: true });
+
+  backToTopBtn?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+</script>
