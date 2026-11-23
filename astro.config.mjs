@@ -2,7 +2,7 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://os-learn.dev',
+  site: 'https://awei-1639.github.io',
   markdown: {
     shikiConfig: {
       theme: 'github-dark',
