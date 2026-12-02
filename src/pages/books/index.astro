@@ -94,7 +94,7 @@ import Base from '../../layouts/Base.astro';
           <span class="post-arrow" style="color: #2563eb;">→</span>
         </div>
         <p class="post-excerpt">
-          操作系统是如何做到既让程序全速在物理 CPU 上飞驰，又能在它犯错时一把将它揪住的？深入推演受限直接执行（LDE）、硬件陷入表与时钟中断协作机制，以及上下文切换的两层寄存器保存黑魔法。
+          从 CPU 寄存器与硬件电路出发，彻底拆穿受限直接执行（LDE）：双模式与独立内核栈的必要性、硬件陷入表防绕过设计、时钟中断抢占，以及两层寄存器保存与 swtch 汇编“偷换控制流”的逐行推演。
         </p>
         <div class="tags">
           <span class="tag">#OSTEP</span>

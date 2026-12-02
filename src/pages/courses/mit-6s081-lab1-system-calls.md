@@ -34,19 +34,22 @@ description: '从用户态 ecall 到内核表驱动分发！手把手带你在 x
 ───────────── 硬件特权级跃迁 (U-Mode ──> S-Mode) ─────────────
                              ▼
 【内核空间】
-3. kernel/trampoline.S  ──> uservec: 保存用户态全部 32 个寄存器到进程的 trapframe
+3. kernel/trampoline.S  ──> uservec: 保存全部用户通用寄存器到 trapframe，切换 satp 与内核栈 sp
 4. kernel/trap.c        ──> usertrap(): 读取 scause 确认是系统调用 (cause == 8)
 5. kernel/syscall.c     ──> syscall(): 从 p->trapframe->a7 取出调用号，查表分发执行
 6. kernel/sysproc.c     ──> sys_trace(): 取出参数并设置 p->trace_mask
                              │
 ───────────── 恢复上下文并从内核态返回 (S-Mode ──> U-Mode) ─────────────
                              ▼
-7. kernel/trampoline.S  ──> userret: 从 trapframe 恢复寄存器，执行 sret 返回用户态
+7. kernel/trampoline.S  ──> userret: 切回用户页表，从 trapframe 恢复寄存器，执行 sret 返回用户态
 ```
 
-### 关键细节剖析：
-1. **`ecall` 指令**：这是 RISC-V 硬件提供的一条特殊指令。当 CPU 执行 `ecall` 时，会自动将特权级提升为 S-Mode，并将发生陷入时的 PC 地址存入 `sepc`，然后强制跳转到 `stvec` 寄存器指向的内核处理函数（`trampoline.S` 中的 `uservec`）；
-2. **`a7` 与参数寄存器**：系统调用编号固定存放在 `a7`；系统调用的第 1 至第 6 个参数依次放在 `a0` ~ `a5`；函数执行完的**返回值存放在 `a0`** 中。
+### 关键细节剖析（看懂 `trampoline.S` 才算真懂 xv6 系统调用）：
+1. **`ecall` 指令**：这是 RISC-V 硬件提供的一条特殊指令。当 CPU 执行 `ecall` 时，会提升特权级为 S-Mode、将当前用户 `PC` 存入 `sepc`、关闭中断并强制跳转到 `stvec` 指向的 `uservec`。
+2. **为什么必须有 `trampoline.S` 和 `sscratch`？**  
+   **因为 `ecall` 不会切换页表寄存器 `satp`！** 刚进入 `uservec` 的那几条汇编指令，CPU 依然在使用**用户页表**！如果内核把 `uservec` 放在普通内核虚拟地址上，跳转瞬间就会因用户页表里没有映射而触发缺页崩溃。  
+   因此 xv6 的解法是：把 `trampoline` 这 1 页代码映射到**用户页表和内核页表中完全相同的最高虚拟地址（`TRAMPOLINE`）**，并把 `p->trapframe` 紧挨着映射在它下方（`TRAPFRAME`）；`uservec` 入口靠硬件暂存寄存器 `sscratch`（`csrrw a0, sscratch, a0`）在不弄脏任何通用寄存器的前提下拿到 `TRAPFRAME` 地址，先把全部用户寄存器存进去，**再把 `sp` 切成 `trapframe->kernel_sp`、把 `satp` 切成内核页表 `trapframe->kernel_satp`**，这才算真正安稳踏入内核！
+3. **`a7` 与参数寄存器**：系统调用编号固定存放在 `a7`；第 1 至第 6 个参数依次放在 `a0` ~ `a5`；返回值写回 `p->trapframe->a0` 中。
 
 ---
 
@@ -199,21 +202,21 @@ $ trace 32 grep hello README
 在用户态程序里，我们可以直接通过指针写入数据。但在内核态，**绝对不能直接解引用用户传入的虚拟地址**！
 
 原因有两点：
-1. **地址空间不同**：用户传入的指针是基于**用户页表**映射的虚拟地址；而内核在 S-Mode 下运行在**内核页表**中，两者的映射规则完全不同。直接解引用会导致访存错误；
-2. **安全隔离防御**：恶意用户程序可能传入一个非法的指针（甚至传入内核空间的地址）。如果内核直接写入，会导致内核自身数据被覆写瘫痪。
+1. **页表与地址空间不同**：用户传入的指针 `uaddr` 是基于**用户页表（`p->pagetable`）**映射的虚拟地址；而内核运行在**内核页表（`kernel_pagetable`）**下，里面根本没有映射用户的堆/栈虚拟地址，直接解引用会触发内核缺页 Panic；
+2. **安全隔离防御（防止“借刀杀人”写穿内核）**：恶意用户程序完全可以故意把内核空间某个关键地址当作 `info` 指针传给系统调用。如果内核不加校验直接写入，等于替黑客篡改了内核自身内存！
 
-因此，xv6 提供了极其核心的安全工具函数：
+因此，xv6 提供了核心安全搬运函数：
 ```c
 int copyout(pagetable_t pagetable, uint64 dstva, char *src, uint64 len)
 ```
-它会查询目标进程的页表，在确认地址合法性后，安全地将内核缓冲区的数据搬运到用户虚拟空间中。
+**`copyout` 的底层做法**：它在内核里用软件手动遍历一次目标进程的用户页表（调用 `walkaddr(pagetable, dstva)`），**严格检查该页的 `PTE_V`（有效）和 `PTE_U`（确实允许用户态访问）标志位**，拿到对应的真实物理地址 `pa`（在 xv6 内核页表中物理地址是直接恒等映射的），再把内核栈上的数据按字节 `memmove` 过去。
 
 ---
 
 ### 3. 核心功能实现
 
 #### 统计一：计算空闲物理内存字节数
-物理内存在 xv6 中被组织为单向链表 `kmem.freelist`，每个空闲节点代表一个 4KB（`PGSIZE`）大小的物理页。
+物理内存在 xv6 中采用**嵌入式空闲链表** `kmem.freelist` 管理（这和《OSTEP》第 17 章讲的思路如出一辙——空闲链表节点 `struct run` 直接借用空闲物理页自身的头部 8 字节存储 `next` 指针，不额外浪费一字节元数据！），每个节点代表一个 4KB（`PGSIZE`）大小的空闲物理页。
 我们在 `kernel/kalloc.c` 中添加函数：
 
 ```c

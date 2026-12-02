@@ -14,7 +14,7 @@ description: '告别 printf 盲盒调试！详解 QEMU 远程调试原理、GDB 
 
 1. **时序破坏（Heisenbug）**：`printf` 是极其昂贵的 I/O 操作。在多核并发或中断上下文中插入打印语句，会彻底改变 CPU 线程争用的时序，导致原本必然出现的竞态 Bug 奇迹般“消失”。
 2. **二次异常与硬死锁（Double Fault & Deadlock）**：在中断处理程序（Interrupt Handler）或刚刚获得自旋锁（Spinlock）的代码段中，如果 `printf` 内部也尝试去获取控制台锁或触发了内存缺页异常，内核会直接死锁或 Panic。
-3. **早起阶段系统未就绪**：在引导加载（Booting）阶段，虚拟内存页表尚未建立，串口/UART 驱动尚未初始化，此时如果出现 Bug，屏幕一片漆黑，没有任何字符能打得出来。
+3. **早期阶段系统未就绪**：在引导加载（Booting）阶段，虚拟内存页表尚未建立，串口/UART 驱动尚未初始化，此时如果出现 Bug，屏幕一片漆黑，没有任何字符能打得出来。
 
 > **结论**：熟练掌握 **QEMU + GDB** 的硬件级单步调试与内存检视，是每一位操作系统开发者从“业余玩票”走向“正规军”的必经之路。
 
@@ -32,8 +32,8 @@ description: '告别 printf 盲盒调试！详解 QEMU 远程调试原理、GDB 
 └─────────────────────────────────┘                                └─────────────────────────────────┘
 ```
 
-- **QEMU 作为 GDB Server**：通过参数 `-s -S` 启动时，QEMU 会冻结 CPU 并在本地 `1234` 端口监听调试连接；
-- **GDB 作为 Client**：加载未去符号的内核可执行文件（ELF），通过 `target remote :1234` 连接 QEMU，接管虚拟 CPU 的每一步执行。
+- **QEMU 作为 GDB Server**：通过参数 `-s -S` 启动时（xv6 `Makefile` 会按当前用户 UID 动态计算监听端口并自动写入 `.gdbinit`，例如 `:26000`；手启 QEMU `-s -S` 默认监听 `:1234`），QEMU 会冻结 CPU 并等待调试连接；
+- **GDB 作为 Client**：加载未去符号的内核可执行文件（ELF），通过 `target remote :<PORT>` 连接 QEMU，接管虚拟 CPU 的每一步执行。
 
 在 xv6 目录下，执行一行命令即可完成上述绑定：
 ```bash
@@ -118,8 +118,9 @@ Thread 1 hit Hardware watchpoint 2: p->state
 
 Old value = RUNNABLE
 New value = 0xdeadbeef
-allocproc () at kernel/proc.c:134
-134       p->state = UNUSED;
+bad_function () at kernel/vm.c:210
+210       *(uint64 *)ptr = 0xdeadbeef; // 越界或野指针踩坏了 proc 结构体内存
+```
 ```
 GDB 会在变量被改写的那一微秒瞬间停住，并打印出改写该地址的精准代码行和调用栈！
 
@@ -160,8 +161,8 @@ set auto-load safe-path /
 # 结构体自动美化换行
 set print pretty on
 
-# 默认反汇编语法设为 Intel 风格（可选）
-set disassembly-flavor intel
+# 如果是调试 x86 架构内核，可开启 Intel 风格反汇编（调试 RISC-V xv6 请勿开启此项）
+# set disassembly-flavor intel
 
 # 显示当前上下文行数
 set listsize 20
