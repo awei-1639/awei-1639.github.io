@@ -1,7 +1,21 @@
 ---
 import Base from '../layouts/Base.astro';
 import PostList from '../components/PostList.astro';
+import { archiveTopics, getPostTopics } from '../lib/archive-topics';
 import { posts, postSections } from '../lib/posts';
+
+const topicCounts = new Map<string, number>();
+for (const post of posts) {
+  for (const topic of getPostTopics(post)) {
+    topicCounts.set(topic, (topicCounts.get(topic) ?? 0) + 1);
+  }
+}
+
+const availableTopics = [
+  { id: '', label: '全部主题', count: posts.length },
+  ...archiveTopics.filter(({ id }) => topicCounts.has(id))
+    .map(({ id, label }) => ({ id, label, count: topicCounts.get(id) })),
+];
 ---
 
 <Base title="全部文章" description="按发布时间浏览 OS Learn 的全部书籍、课程、项目、评测与学习路线笔记。">
@@ -12,6 +26,21 @@ import { posts, postSections } from '../lib/posts';
 
   <div id="archive-search">
     <form class="archive-filters" aria-label="搜索文章" role="search" hidden>
+      {availableTopics.length > 1 && (
+        <fieldset class="archive-topics">
+          <legend>主题</legend>
+          <div class="topic-choices">
+            {availableTopics.map(({ id, label, count }) => (
+              <label class="topic-choice">
+                <input type="radio" name="topic" value={id} checked={id === ''} />
+                <span class="topic-pill">
+                  {label} <span class="topic-count" data-topic-count={id}>{count}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
       <label class="search-field">
         <span>关键词</span>
         <input type="search" name="q" placeholder="例如 页表、TLB、xv6" />
@@ -37,34 +66,50 @@ import { posts, postSections } from '../lib/posts';
   const status = document.querySelector('#archive-search [role="status"]');
 
   if (form && query && section && status) {
+    const topicInputs = Array.from(form.querySelectorAll<HTMLInputElement>('input[name="topic"]'));
+    const topicCounts = Array.from(form.querySelectorAll<HTMLElement>('[data-topic-count]'));
+    const selectedTopic = () => topicInputs.find(({ checked }) => checked)?.value ?? '';
     const normalize = (text: string) => text.normalize('NFKC').toLowerCase().trim();
     const rows = Array.from(document.querySelectorAll<HTMLLIElement>('#archive-search [data-search-terms]'), (row) => ({
       row,
       section: row.dataset.section,
       terms: normalize(row.dataset.searchTerms ?? ''),
+      topics: row.dataset.topics?.split(' ').filter(Boolean) ?? [],
     }));
 
     const filterPosts = () => {
       const keywords = normalize(query.value).split(/\s+/).filter(Boolean);
       const selectedSection = section.value;
+      const topic = selectedTopic();
+      const counts = new Map<string, number>();
       let count = 0;
 
       for (const entry of rows) {
-        const matches = (!selectedSection || selectedSection === entry.section) &&
+        const matchesSearch = (!selectedSection || selectedSection === entry.section) &&
           keywords.every((word) => entry.terms.includes(word));
+        if (matchesSearch) {
+          for (const id of ['', ...entry.topics]) {
+            counts.set(id, (counts.get(id) ?? 0) + 1);
+          }
+        }
+
+        const matches = matchesSearch && (!topic || entry.topics.includes(topic));
         entry.row.hidden = !matches;
         if (matches) count++;
       }
 
-      status.textContent = count ? `共 ${count} 篇文章` : '没有匹配的文章。试试其他关键词或栏目。';
+      for (const label of topicCounts) {
+        label.textContent = String(counts.get(label.dataset.topicCount ?? '') ?? 0);
+      }
+
+      status.textContent = count ? `共 ${count} 篇文章` : '没有匹配的文章。试试其他关键词、栏目或主题。';
     };
 
     const updateUrl = () => {
       const url = new URL(window.location.href);
-      for (const field of [query, section]) {
-        const value = field.value.trim();
-        if (value) url.searchParams.set(field.name, value);
-        else url.searchParams.delete(field.name);
+      for (const [name, value] of [['q', query.value.trim()], ['section', section.value], ['topic', selectedTopic()]]) {
+        if (value) url.searchParams.set(name, value);
+        else url.searchParams.delete(name);
       }
       if (url.href !== window.location.href) history.replaceState(history.state, '', url);
     };
@@ -74,6 +119,8 @@ import { posts, postSections } from '../lib/posts';
       query.value = params.get('q') ?? '';
       section.value = params.get('section') ?? '';
       if (section.selectedIndex === -1) section.value = '';
+      const topic = topicInputs.find(({ value }) => value === params.get('topic')) ?? topicInputs[0];
+      if (topic) topic.checked = true;
       filterPosts();
     };
 
@@ -81,8 +128,7 @@ import { posts, postSections } from '../lib/posts';
       if (!(event instanceof InputEvent) || !event.isComposing) filterPosts();
     });
     query.addEventListener('compositionend', filterPosts);
-    query.addEventListener('change', updateUrl);
-    section.addEventListener('change', () => {
+    form.addEventListener('change', () => {
       filterPosts();
       updateUrl();
     });
@@ -117,7 +163,70 @@ import { posts, postSections } from '../lib/posts';
     font-weight: 600;
   }
 
-  input,
+  .archive-topics {
+    grid-column: 1 / -1;
+    min-width: 0;
+    margin-bottom: 0.2rem;
+    border: 0;
+  }
+
+  .archive-topics legend {
+    margin-bottom: 0.4rem;
+    color: var(--color-text-secondary);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .topic-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .topic-choice {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .topic-choice input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+
+  .topic-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 40px;
+    padding: 0.3rem 0.55rem;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-card-bg);
+    color: var(--color-text);
+    font-size: 0.9rem;
+  }
+
+  .topic-count {
+    color: var(--color-text-secondary);
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .topic-choice input:checked + .topic-pill {
+    border-color: var(--color-border-hover);
+    background: var(--color-accent-light);
+    color: var(--color-accent);
+    font-weight: 650;
+  }
+
+  .topic-choice input:focus-visible + .topic-pill {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  input[type="search"],
   select,
   button {
     width: 100%;
@@ -131,11 +240,11 @@ import { posts, postSections } from '../lib/posts';
     font: inherit;
   }
 
-  input::placeholder {
+  input[type="search"]::placeholder {
     color: var(--color-text-secondary);
   }
 
-  :global([data-theme="dark"]) input,
+  :global([data-theme="dark"]) input[type="search"],
   :global([data-theme="dark"]) select {
     color-scheme: dark;
   }
@@ -153,7 +262,7 @@ import { posts, postSections } from '../lib/posts';
     background: var(--color-accent-hover);
   }
 
-  :is(input, select, button):focus-visible {
+  :is(input[type="search"], select, button):focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
@@ -169,7 +278,7 @@ import { posts, postSections } from '../lib/posts';
       grid-template-columns: minmax(0, 1fr) auto;
     }
 
-    .search-field:first-child {
+    .search-field:has(input[type="search"]) {
       grid-column: 1 / -1;
     }
   }

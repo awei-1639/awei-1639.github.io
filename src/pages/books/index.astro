@@ -1,37 +1,21 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PostList from '../../components/PostList.astro';
+import { buildBookCatalog } from '../../lib/ostep';
 import { posts } from '../../lib/posts';
 
-const bookPosts = posts.filter((post) => post.section === 'books').map((post) => ({
-  post,
-  chapter: Number(post.url.match(/\/ostep-ch(\d+)(?:-|\/|$)/)?.[1]) || undefined,
-}));
+const { sections: catalogSections } = buildBookCatalog(posts);
+const sections = catalogSections.map(({ id, title, entries }) => {
+  const isGuide = (entry: typeof entries[number]) =>
+    id === 'books' || (id === 'intro' && entry.chapter === undefined);
 
-const groups = {
-  intro: { title: '导读与入门', posts: [] as typeof posts },
-  cpu: { title: 'CPU 虚拟化', posts: [] as typeof posts },
-  memory: { title: '内存虚拟化', posts: [] as typeof posts },
-  ostep: { title: 'OSTEP 其他笔记', posts: [] as typeof posts },
-  books: { title: '其他教材', posts: [] as typeof posts },
-};
-
-bookPosts.sort((a, b) => (a.chapter ?? Infinity) - (b.chapter ?? Infinity));
-
-for (const { post, chapter } of bookPosts) {
-  if (chapter !== undefined) {
-    const group = chapter <= 3 ? groups.intro : chapter <= 12 ? groups.cpu : chapter <= 24 ? groups.memory : groups.ostep;
-    group.posts.push(post);
-  } else if (post.tags.includes('CPU虚拟化')) {
-    groups.cpu.posts.push(post);
-  } else if (post.tags.includes('OSTEP')) {
-    groups.intro.posts.unshift(post);
-  } else {
-    groups.books.posts.push(post);
-  }
-}
-
-const sections = Object.entries(groups).filter(([, group]) => group.posts.length > 0);
+  return {
+    id,
+    title,
+    guides: entries.filter(isGuide).map(({ post }) => post),
+    chapters: entries.filter((entry) => !isGuide(entry)),
+  };
+});
 ---
 
 <Base title="书籍讲解" description="操作系统经典教材导读与 OSTEP 分主题章节目录">
@@ -40,21 +24,117 @@ const sections = Object.entries(groups).filter(([, group]) => group.posts.length
     <p class="subtitle">从导读开始，按主题浏览《Operating Systems: Three Easy Pieces》的精读笔记。</p>
   </header>
 
-  {sections.map(([id, group]) => (
+  <nav class="book-topics" aria-label="跳转到教材主题">
+    <ul role="list">
+      {sections.map(({ id, title }) => <li><a href={`#${id}`}>{title}</a></li>)}
+    </ul>
+  </nav>
+
+  {sections.map(({ id, title, guides, chapters }) => (
     <section class="book-section" aria-labelledby={id}>
-      <h2 id={id}>{group.title}</h2>
-      <PostList posts={group.posts} />
+      <h2 id={id}>{title}</h2>
+      {guides.length > 0 && <PostList posts={guides} />}
+      {chapters.length > 0 && (
+        <ul class="chapter-list" role="list">
+          {chapters.map(({ post, label, title }) => (
+            <li>
+              <a class="chapter-link" href={post.url}>
+                <span class="chapter-label">{label}</span>
+                <span>{title}</span>
+                <span class="chapter-arrow" aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   ))}
 </Base>
 
 <style>
+  .page-header {
+    margin-bottom: 1.25rem;
+  }
+
+  .book-topics {
+    margin-bottom: 1.75rem;
+  }
+
+  .book-topics ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .book-topics a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-card-bg);
+    color: var(--color-accent);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .book-topics a:hover,
+  .chapter-link:hover {
+    background: var(--color-accent-light);
+    color: var(--color-accent);
+  }
+
   .book-section + .book-section {
     margin-top: 2.25rem;
   }
 
   h2 {
+    scroll-margin-top: calc(var(--nav-height) + 1rem);
     color: var(--color-text);
     font-size: 1.3rem;
+  }
+
+  .chapter-list {
+    margin-top: 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    background: var(--color-card-bg);
+  }
+
+  .chapter-list li + li {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .chapter-link {
+    display: grid;
+    grid-template-columns: 5.2rem minmax(0, 1fr) 0.95rem;
+    align-items: baseline;
+    gap: 0.45rem 0.7rem;
+    min-height: 44px;
+    padding: 0.65rem 0.85rem;
+    border-radius: 8px;
+    font-weight: 600;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .chapter-label,
+  .chapter-arrow {
+    color: var(--color-text-secondary);
+    font-size: 0.85rem;
+  }
+
+  .chapter-label {
+    white-space: nowrap;
+  }
+
+  .chapter-arrow {
+    text-align: end;
+  }
+
+  a:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
 </style>

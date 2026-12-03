@@ -4,6 +4,11 @@ import PostList from '../../components/PostList.astro';
 import { posts } from '../../lib/posts';
 
 const roadmapPosts = posts.filter((post) => post.section === 'roadmap');
+const startingPoints = [
+  { title: '第一次学操作系统', link: '/books/ostep-guide', action: '读 OSTEP 导读' },
+  { title: '想补虚拟内存', link: '/books/#memory', action: '浏览内存虚拟化章节' },
+  { title: '想动手做实验', link: '/projects/xv6-lab0-utilities', action: '搭好 xv6 环境并开始 Lab 0' },
+];
 ---
 
 <Base title="学习路线" description="从零基础到深入 Linux 内核的操作系统学习路线">
@@ -12,21 +17,25 @@ const roadmapPosts = posts.filter((post) => post.section === 'roadmap');
     <p class="subtitle">一条经过反复验证的硬核学习路径：不抄近道，循序渐进</p>
   </header>
 
-  <div class="prose">
-    <p>
-      学好操作系统最忌讳的是“浮躁”——既不要沉溺于背诵考研面试八股，也不要一上来就盲目去读数百万行代码的 Linux 生产级内核。
-      以下 6 个阶段将理论与工程实验严丝合缝地结合在一起，帮你一步一个脚印建立肌肉记忆。
-    </p>
-  </div>
+  <section class="roadmap-start" aria-labelledby="start-heading">
+    <h2 id="start-heading">选一个起点</h2>
+    <ul class="starting-points" role="list">
+      {startingPoints.map(({ title, link, action }) => (
+        <li>
+          <a href={link}>
+            <strong>{title}</strong>
+            <span>{action} <span aria-hidden="true">→</span></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
 
-  <div class="roadmap-reading">
-    <PostList posts={roadmapPosts} featuredUrl="/roadmap/self-study-guide" />
-  </div>
-
+  <h2>六个学习阶段</h2>
   <div class="roadmap-timeline">
     <div class="roadmap-card">
       <div class="roadmap-step-header">
-        <span class="roadmap-step-pill">STAGE 00</span>
+        <span class="roadmap-step-pill">阶段 0</span>
         <h3>前置基石：架起软硬件的桥梁</h3>
       </div>
       <p>
@@ -35,11 +44,12 @@ const roadmapPosts = posts.filter((post) => post.section === 'roadmap');
       <p>
         <strong>核心目标：</strong>熟练掌握 C 语言指针与内存布局、位运算、基本汇编读写能力，理解机器级代码如何映射到内存，掌握虚拟地址空间与异常控制流（Exception Control Flow）。
       </p>
+      <p class="stage-next"><a href="https://csapp.cs.cmu.edu/3e/home.html">打开 CS:APP 官方资料 <span aria-hidden="true">↗</span></a></p>
     </div>
 
     <div class="roadmap-card">
       <div class="roadmap-step-header">
-        <span class="roadmap-step-pill">STAGE 01</span>
+        <span class="roadmap-step-pill">阶段 1</span>
         <h3>全局骨架：三大核心概念的理论推演</h3>
       </div>
       <p>
@@ -48,11 +58,12 @@ const roadmapPosts = posts.filter((post) => post.section === 'roadmap');
       <p>
         <strong>核心目标：</strong>彻底吃透现代操作系统的三大支柱——<strong>虚拟化</strong>（进程模型、CPU 调度、多级分页与 TLB）、<strong>并发</strong>（互斥锁实现、条件变量、死锁成因）与<strong>持久化</strong>（I/O 架构、文件系统与日志崩溃恢复）。每章末尾的命令行 Simulation 一定要亲手敲一遍。
       </p>
+      <p class="stage-next"><a href="/books/ostep-ch02-intro">读 OSTEP 第 1–3 章 <span aria-hidden="true">→</span></a></p>
     </div>
 
     <div class="roadmap-card">
       <div class="roadmap-step-header">
-        <span class="roadmap-step-pill">STAGE 02</span>
+        <span class="roadmap-step-pill">阶段 2</span>
         <h3>内核实战：在 xv6 代码树上真刀真枪编码</h3>
       </div>
       <p>
@@ -61,11 +72,12 @@ const roadmapPosts = posts.filter((post) => post.section === 'roadmap');
       <p>
         <strong>核心目标：</strong>这是理论向实操蜕变最关键的一步。在不到一万行代码的教学 Unix 内核（xv6-riscv）上，亲手实现用户态工具、系统调用追踪、每进程独立内核页表、用户定时器、写时复制（COW Fork）、细粒度锁以及崩溃安全的文件系统。
       </p>
+      <p class="stage-next"><a href="/projects/xv6-lab0-utilities">搭建 xv6 环境并做 Lab 0 <span aria-hidden="true">→</span></a></p>
     </div>
 
     <div class="roadmap-card">
       <div class="roadmap-step-header">
-        <span class="roadmap-step-pill">STAGE 03</span>
+        <span class="roadmap-step-pill">阶段 3</span>
         <h3>思想升华：从“程序即状态机”重新审视系统</h3>
       </div>
       <p>
@@ -74,11 +86,12 @@ const roadmapPosts = posts.filter((post) => post.section === 'roadmap');
       <p>
         <strong>核心目标：</strong>换一个高维视角看系统。理解 C 语言执行本质就是状态转移；从非确定性并发模型的视角理解死锁与数据竞争；通过微内核与 AbstractMachine 框架体验跨硬件抽象的优雅设计。
       </p>
+      <p class="stage-next"><a href="https://jyywiki.cn/OS/2024/">从南大操作系统课程绪论开始 <span aria-hidden="true">↗</span></a></p>
     </div>
 
     <div class="roadmap-card">
       <div class="roadmap-step-header">
-        <span class="roadmap-step-pill">STAGE 04</span>
+        <span class="roadmap-step-pill">阶段 4</span>
         <h3>两路进阶：真实工业内核 或 现代系统语言</h3>
       </div>
       <p>
@@ -87,22 +100,36 @@ const roadmapPosts = posts.filter((post) => post.section === 'roadmap');
       <p>
         <strong>路线 B（现代 Rust OS 构建）：</strong>跟随 Philipp Oppermann 的《Writing an OS in Rust (blog_os)》或清华大学《rCore Tutorial》，体验在无 libc 的裸机环境下利用类型安全与所有权模型从零构建内核。
       </p>
+      <p class="stage-next">
+        <a href="https://docs.kernel.org/trace/ftrace.html">查阅 Linux ftrace 文档 <span aria-hidden="true">↗</span></a>
+        <a href="https://os.phil-opp.com/">开始 Rust OS 教程 <span aria-hidden="true">↗</span></a>
+      </p>
     </div>
 
     <div class="roadmap-card">
       <div class="roadmap-step-header">
-        <span class="roadmap-step-pill">STAGE 05</span>
+        <span class="roadmap-step-pill">阶段 5</span>
         <h3>终身进阶与工程落地</h3>
       </div>
       <p>
         在这个阶段，你已拥有极其扎实的系统底层心智模型。后续无论走向分布式系统（MIT 6.824）、云原生与容器虚拟化（KVM / runc / eBPF）、数据库内核研发还是系统性能剖析调优，都将如鱼得水。
       </p>
+      <p class="stage-next"><a href="https://pdos.csail.mit.edu/6.824/">探索 MIT 分布式系统课程 <span aria-hidden="true">↗</span></a></p>
     </div>
   </div>
+
+  <section class="roadmap-reading" aria-labelledby="reading-heading">
+    <h2 id="reading-heading">自学指南</h2>
+    <PostList posts={roadmapPosts} featuredUrl="/roadmap/self-study-guide" />
+  </section>
 
   <div class="prose">
     <hr />
     <h2>心法与原则</h2>
+    <p>
+      学好操作系统最忌讳的是“浮躁”——既不要沉溺于背诵考研面试八股，也不要一上来就盲目去读数百万行代码的 Linux 生产级内核。
+      以上 6 个阶段将理论与工程实验严丝合缝地结合在一起，帮你一步一个脚印建立肌肉记忆。
+    </p>
     <blockquote>
       <p>
         <strong>记住：卡住才是真正的学习时刻。</strong><br />
@@ -114,7 +141,87 @@ const roadmapPosts = posts.filter((post) => post.section === 'roadmap');
 </Base>
 
 <style>
+  .page-header {
+    margin-bottom: 1.25rem;
+  }
+
+  .roadmap-start,
   .roadmap-reading {
     margin-bottom: 2rem;
+  }
+
+  h2 {
+    color: var(--color-text);
+    font-size: 1.3rem;
+  }
+
+  .starting-points {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.65rem;
+    margin-top: 0.75rem;
+  }
+
+  .starting-points a {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    background: var(--color-card-bg);
+    color: var(--color-text);
+  }
+
+  .starting-points a:hover,
+  .starting-points li:first-child a {
+    border-color: var(--color-border-hover);
+    background: var(--color-accent-light);
+  }
+
+  .starting-points a > span,
+  .stage-next a {
+    color: var(--color-accent);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .roadmap-timeline {
+    margin-top: 0.75rem;
+  }
+
+  .roadmap-step-header {
+    align-items: baseline;
+  }
+
+  .roadmap-step-header h3 {
+    color: var(--color-text);
+  }
+
+  .roadmap-step-pill {
+    white-space: nowrap;
+  }
+
+  .stage-next {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    margin-top: 0.75rem;
+  }
+
+  .stage-next a:hover {
+    color: var(--color-accent-hover);
+  }
+
+  a:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 600px) {
+    .starting-points {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import SocialPreview from '../components/SocialPreview.astro';
 
 export interface Props {
   title: string;
@@ -34,9 +35,9 @@ const fullTitle = `${title} · OS Learn`;
     <meta property="og:url" content={canonicalURL.href} />
     <meta property="og:site_name" content="OS Learn" />
     <meta property="og:locale" content="zh_CN" />
+    <SocialPreview {canonicalURL} />
 
     <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
 
