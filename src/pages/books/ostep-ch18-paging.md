@@ -354,4 +354,4 @@ int Paging_Hardware_Translate(int virtual_address, int access_type) {
 
 ---
 
-下一篇预备阅读方向：**OSTEP 第 19 章：快速地址转换之 TLB（快表）机制与地址空间切换优化**（敬请期待，可先前往 [书籍专栏目录](/books) 回顾前后章节脉络）！
+下一篇，我们将清偿分页的第一张性能账单 —— **[OSTEP 第 19 章：TLB 快表与“软件管理 vs 硬件管理”的架构暗战](/books/ostep-ch19-tlb)**！
