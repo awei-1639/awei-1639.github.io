@@ -1,4 +1,6 @@
 ---
+import { buildBookCatalog } from '../lib/ostep';
+
 export interface Props {
   currentPath?: string;
   frontmatterPrev?: { title: string; link: string; badge?: string };
@@ -25,109 +27,17 @@ interface SeriesDefinition {
   items: SeriesItem[];
 }
 
+// Markdown loads this layout, so read the Markdown index only when rendering a book page.
+const ostepItems = cleanPath.startsWith('/books/')
+  ? buildBookCatalog((await import('../lib/posts')).posts).ostepSeries
+  : [];
+
 const seriesList: SeriesDefinition[] = [
   {
     name: 'OSTEP 逐章零跳步精读',
     indexUrl: '/books',
     type: 'chapter',
-    items: [
-      {
-        path: '/books/ostep-guide',
-        title: 'OSTEP 导读：为什么这是最好的 OS 入门书',
-        badge: '教材总览',
-      },
-      {
-        path: '/books/ostep-ch02-intro',
-        title: '第 1-3 章 · 导论基石、4大代码实验与设计哲学',
-        badge: '第 1-3 章',
-      },
-      {
-        path: '/books/ostep-ch04-process',
-        title: '第 4 章 · 进程的抽象、机器状态与生命周期全细节',
-        badge: '第 4 章',
-      },
-      {
-        path: '/books/ostep-ch05-process-api',
-        title: '第 5 章 · 进程 API 全解 (fork/exec/wait 与重定向魔法)',
-        badge: '第 5 章',
-      },
-      {
-        path: '/books/ostep-ch06-direct-execution',
-        aliases: ['/books/ostep-cpu-virtualization'],
-        title: '第 6 章 · 受限直接执行机制（LDE）与上下文切换全细节',
-        badge: '第 6 章',
-      },
-      {
-        path: '/books/ostep-ch07-scheduling-intro',
-        title: '第 7 章 · CPU 调度基础、度量指标与经典策略全推演',
-        badge: '第 7 章',
-      },
-      {
-        path: '/books/ostep-ch08-mlfq',
-        title: '第 8 章 · 多级反馈队列（MLFQ）设计哲学与防作弊规则',
-        badge: '第 8 章',
-      },
-      {
-        path: '/books/ostep-ch09-lottery',
-        title: '第 9 章 · 比例份额调度之彩票调度、步长与 Linux CFS',
-        badge: '第 9 章',
-      },
-      {
-        path: '/books/ostep-ch10-multiprocessor',
-        title: '第 10 章 · 多处理器调度（Multiprocessor）与缓存一致性',
-        badge: '第 10 章',
-      },
-      {
-        path: '/books/ostep-ch13-address-spaces',
-        title: '第 13 章 · 地址空间抽象与内存虚拟化三大目标',
-        badge: '第 13 章',
-      },
-      {
-        path: '/books/ostep-ch14-memory-api',
-        title: '第 14 章 · 内存操作 API 避坑指南与 7 大致命错误全景剖析',
-        badge: '第 14 章',
-      },
-      {
-        path: '/books/ostep-ch15-address-translation',
-        title: '第 15 章 · 机制：基于硬件的地址转换与基址界限寄存器',
-        badge: '第 15 章',
-      },
-      {
-        path: '/books/ostep-ch16-segmentation',
-        title: '第 16 章 · 分段机制（Segmentation）与外部碎片治理',
-        badge: '第 16 章',
-      },
-      {
-        path: '/books/ostep-ch17-free-space',
-        title: '第 17 章 · 空闲空间管理（Free-Space Management）与分配器算法',
-        badge: '第 17 章',
-      },
-      {
-        path: '/books/ostep-ch18-paging',
-        title: '第 18 章 · 分页机制（Paging: Introduction）全推演与页表模型',
-        badge: '第 18 章',
-      },
-      {
-        path: '/books/ostep-ch19-tlb',
-        title: '第 19 章 · TLB 快表与“软件管理 vs 硬件管理”的架构暗战',
-        badge: '第 19 章',
-      },
-      {
-        path: '/books/ostep-ch20-multi-level-tables',
-        title: '第 20 章 · 更小的页表：多级页表、时空权衡与反置页表',
-        badge: '第 20 章',
-      },
-      {
-        path: '/books/ostep-ch21-swap-mechanisms',
-        title: '第 21 章 · 超越物理内存（机制）：Swap 交换空间与缺页异常',
-        badge: '第 21 章',
-      },
-      {
-        path: '/books/ostep-ch22-swap-policies',
-        title: '第 22 章 · 超越物理内存（策略）：OPT、Belady 异常与 Clock 算法',
-        badge: '第 22 章',
-      },
-    ],
+    items: ostepItems,
   },
   {
     name: 'MIT 6.S081 / xv6 实战专栏',
