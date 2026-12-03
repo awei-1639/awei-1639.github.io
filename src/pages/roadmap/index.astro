@@ -1,5 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { posts } from '../../lib/posts';
+
+const roadmapPosts = posts.filter((post) => post.section === 'roadmap');
 ---
 
 <Base title="学习路线" description="从零基础到深入 Linux 内核的操作系统学习路线">
@@ -8,26 +12,15 @@ import Base from '../../layouts/Base.astro';
     <p class="subtitle">一条经过反复验证的硬核学习路径：不抄近道，循序渐进</p>
   </header>
 
-  <div class="prose" style="margin-bottom: 2rem;">
+  <div class="prose">
     <p>
       学好操作系统最忌讳的是“浮躁”——既不要沉溺于背诵考研面试八股，也不要一上来就盲目去读数百万行代码的 Linux 生产级内核。
       以下 6 个阶段将理论与工程实验严丝合缝地结合在一起，帮你一步一个脚印建立肌肉记忆。
     </p>
+  </div>
 
-    <!-- 旗舰方法论指南置顶入口 -->
-    <a href="/roadmap/self-study-guide" class="post-card" style="margin-top: 1rem; border-color: rgba(37, 99, 235, 0.4); background: linear-gradient(to right, #eff6ff 0%, #ffffff 100%);">
-      <div class="post-card-header">
-        <span class="post-category-badge" style="background: #2563eb; color: #ffffff; border: none;">⭐ 必读旗舰指南</span>
-        <span>2025-11-20</span>
-      </div>
-      <div class="post-title">
-        <span>操作系统自学实战方法论：从零基础真正走到手写内核</span>
-        <span class="post-arrow" style="color: #2563eb;">→</span>
-      </div>
-      <p class="post-excerpt">
-        彻底告别死记八股与盲目啃 Linux 的误区，为你构建一套“理论推导 + 内核改写 + 状态机思维”的完整自学心智模型与自救军规。
-      </p>
-    </a>
+  <div class="roadmap-reading">
+    <PostList posts={roadmapPosts} featuredUrl="/roadmap/self-study-guide" />
   </div>
 
   <div class="roadmap-timeline">
@@ -119,3 +112,9 @@ import Base from '../../layouts/Base.astro';
     </blockquote>
   </div>
 </Base>
+
+<style>
+  .roadmap-reading {
+    margin-bottom: 2rem;
+  }
+</style>

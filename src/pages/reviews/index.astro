@@ -1,5 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { posts } from '../../lib/posts';
+
+const sectionPosts = posts.filter((post) => post.section === 'reviews');
 ---
 
 <Base title="评测对比" description="主流操作系统教材与公开课深度横向评测，帮你选对书和课">
@@ -8,26 +12,5 @@ import Base from '../../layouts/Base.astro';
     <p class="subtitle">诚实的资料评测与横向深度对比，帮助你在不同阶段少走弯路</p>
   </header>
 
-  <ul class="post-list">
-    <li>
-      <a href="/reviews/os-materials-comparison" class="post-card">
-        <div class="post-card-header">
-          <span class="post-category-badge">横评对比</span>
-          <span>2025-11-19</span>
-        </div>
-        <div class="post-title">
-          <span>主流操作系统教材与课程横向深度对比：从入门到进阶如何选？</span>
-          <span class="post-arrow">→</span>
-        </div>
-        <p class="post-excerpt">
-          横向对比 OSTEP、恐龙书、CS:APP、MIT 6.S081、NJU 蒋炎岩 OS、清华 rCore 的优缺点、实验难度与适用人群，附终极选型矩阵。
-        </p>
-        <div class="tags">
-          <span class="tag">#教材对比</span>
-          <span class="tag">#课程横评</span>
-          <span class="tag">#选型指南</span>
-        </div>
-      </a>
-    </li>
-  </ul>
+  <PostList posts={sectionPosts} />
 </Base>

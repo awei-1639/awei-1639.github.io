@@ -78,7 +78,7 @@ npm run preview
 
    ## 这里是你的 Markdown 正文...
    ```
-3. 在 `src/pages/books/index.astro` 的文章列表中添加一个卡片链接即可。
+3. 构建时，栏目、全部文章归档和站点地图会自动收录该页面，首页的最近更新按发布时间生成。
 
 > **提示**：Astro 原生支持所有标准 Markdown 语法、表格、引用，以及带有 Shiki 语法高亮的代码块（支持 `c`, `bash`, `rust`, `python` 等几乎所有语言）。
 

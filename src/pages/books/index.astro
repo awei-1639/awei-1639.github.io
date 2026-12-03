@@ -1,381 +1,60 @@
 ---
 import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { posts } from '../../lib/posts';
+
+const bookPosts = posts.filter((post) => post.section === 'books').map((post) => ({
+  post,
+  chapter: Number(post.url.match(/\/ostep-ch(\d+)(?:-|\/|$)/)?.[1]) || undefined,
+}));
+
+const groups = {
+  intro: { title: '导读与入门', posts: [] as typeof posts },
+  cpu: { title: 'CPU 虚拟化', posts: [] as typeof posts },
+  memory: { title: '内存虚拟化', posts: [] as typeof posts },
+  ostep: { title: 'OSTEP 其他笔记', posts: [] as typeof posts },
+  books: { title: '其他教材', posts: [] as typeof posts },
+};
+
+bookPosts.sort((a, b) => (a.chapter ?? Infinity) - (b.chapter ?? Infinity));
+
+for (const { post, chapter } of bookPosts) {
+  if (chapter !== undefined) {
+    const group = chapter <= 3 ? groups.intro : chapter <= 12 ? groups.cpu : chapter <= 24 ? groups.memory : groups.ostep;
+    group.posts.push(post);
+  } else if (post.tags.includes('CPU虚拟化')) {
+    groups.cpu.posts.push(post);
+  } else if (post.tags.includes('OSTEP')) {
+    groups.intro.posts.unshift(post);
+  } else {
+    groups.books.posts.push(post);
+  }
+}
+
+const sections = Object.entries(groups).filter(([, group]) => group.posts.length > 0);
 ---
 
-<Base title="书籍讲解" description="操作系统经典教材的导读与逐章深度精读">
+<Base title="书籍讲解" description="操作系统经典教材导读与 OSTEP 分主题章节目录">
   <header class="page-header">
-    <h1>书籍讲解 · OSTEP 逐章零跳步精读</h1>
-    <p class="subtitle">经典权威教材《Operating Systems: Three Easy Pieces》逐章深入剖析，不跳过任何技术细节</p>
+    <h1>书籍讲解 · OSTEP 目录</h1>
+    <p class="subtitle">从导读开始，按主题浏览《Operating Systems: Three Easy Pieces》的精读笔记。</p>
   </header>
 
-  <ul class="post-list">
-    <!-- 第 1-3 章 -->
-    <li>
-      <a href="/books/ostep-ch02-intro" class="post-card" style="border-color: rgba(37, 99, 235, 0.4); background: linear-gradient(to right, #eff6ff 0%, #ffffff 100%);">
-        <div class="post-card-header">
-          <span class="post-category-badge" style="background: #2563eb; color: #ffffff; border: none;">第 1-3 章 · 导论基石</span>
-          <span>2025-11-20</span>
-        </div>
-        <div class="post-title">
-          <span>OSTEP 第 1-3 章精读：操作系统导论、4个震撼的代码实验与设计哲学全解</span>
-          <span class="post-arrow" style="color: #2563eb;">→</span>
-        </div>
-        <p class="post-excerpt">
-          绝不跳过前置细节！深入剖析 OSTEP 宏观导论，手把手推演 4 个颠覆直觉的 C 语言实验（CPU 虚拟化、内存同地址隔离、并发竞态 Bug、持久化），并梳理操作系统的设计目标与百年演进史。
-        </p>
-        <div class="tags">
-          <span class="tag">#OSTEP</span>
-          <span class="tag">#第1-3章</span>
-          <span class="tag">#导论基石</span>
-          <span class="tag">#四大代码实验</span>
-          <span class="tag">#系统简史</span>
-        </div>
-      </a>
-    </li>
-
-    <!-- 第 4 章 -->
-    <li>
-      <a href="/books/ostep-ch04-process" class="post-card">
-        <div class="post-card-header">
-          <span class="post-category-badge" style="background: #2563eb; color: #ffffff; border: none;">第 4 章 · 进程抽象</span>
-          <span>2025-11-20</span>
-        </div>
-        <div class="post-title">
-          <span>OSTEP 第 4 章精读：进程的抽象、机器状态与生命周期全细节</span>
-          <span class="post-arrow" style="color: #2563eb;">→</span>
-        </div>
-        <p class="post-excerpt">
-          不跳过任何技术细节！从磁盘二进制到内存加载、机器状态构成、三大状态转移流转、PCB 结构体源码，以及僵尸进程与孤儿进程的底层机制。
-        </p>
-        <div class="tags">
-          <span class="tag">#OSTEP</span>
-          <span class="tag">#第4章</span>
-          <span class="tag">#进程抽象</span>
-          <span class="tag">#PCB源码</span>
-          <span class="tag">#状态流转</span>
-        </div>
-      </a>
-    </li>
-
-    <!-- 第 5 章 -->
-    <li>
-      <a href="/books/ostep-ch05-process-api" class="post-card">
-        <div class="post-card-header">
-          <span class="post-category-badge" style="background: #2563eb; color: #ffffff; border: none;">第 5 章 · 进程 API</span>
-          <span>2025-11-20</span>
-        </div>
-        <div class="post-title">
-          <span>OSTEP 第 5 章精读：进程 API 全解 —— fork、exec、wait 与重定向魔法</span>
-          <span class="post-arrow" style="color: #2563eb;">→</span>
-        </div>
-        <p class="post-excerpt">
-          一次搞懂 Unix 进程控制三剑客！深度剖析 fork() 复制与写时复制 COW、wait() 状态回收、exec() 内存覆盖机制，以及为何解耦 fork 与 exec 创造了重定向与管道的奇迹。
-        </p>
-        <div class="tags">
-          <span class="tag">#OSTEP</span>
-          <span class="tag">#第5章</span>
-          <span class="tag">#fork</span>
-          <span class="tag">#exec</span>
-          <span class="tag">#wait</span>
-          <span class="tag">#重定向</span>
-        </div>
-      </a>
-    </li>
-
-    <!-- 第 6 章 -->
-    <li>
-      <a href="/books/ostep-ch06-direct-execution" class="post-card">
-        <div class="post-card-header">
-          <span class="post-category-badge" style="background: #2563eb; color: #ffffff; border: none;">第 6 章 · 运行机制</span>
-          <span>2025-11-20</span>
-        </div>
-        <div class="post-title">
-          <span>OSTEP 第 6 章精读：受限直接执行机制（LDE）与上下文切换全细节</span>
-          <span class="post-arrow" style="color: #2563eb;">→</span>
-        </div>
-        <p class="post-excerpt">
-          从 CPU 寄存器与硬件电路出发，彻底拆穿受限直接执行（LDE）：双模式与独立内核栈的必要性、硬件陷入表防绕过设计、时钟中断抢占，以及两层寄存器保存与 swtch 汇编“偷换控制流”的逐行推演。
-        </p>
-        <div class="tags">
-          <span class="tag">#OSTEP</span>
-          <span class="tag">#第6章</span>
-          <span class="tag">#CPU虚拟化</span>
-          <span class="tag">#LDE</span>
-          <span class="tag">#上下文切换</span>
-        </div>
-      </a>
-    </li>
-
-    <!-- 第 7 章 -->
-    <li>
-      <a href="/books/ostep-ch07-scheduling-intro" class="post-card">
-        <div class="post-card-header">
-          <span class="post-category-badge" style="background: #2563eb; color: #ffffff; border: none;">第 7 章 · 调度基础</span>
-          <span>2025-11-20</span>
-        </div>
-        <div class="post-title">
-          <span>OSTEP 第 7 章精读：CPU 调度基础、度量指标与经典策略全推演</span>
-          <span class="post-arrow" style="color: #2563eb;">→</span>
-        </div>
-        <p class="post-excerpt">
-          从 5 大工作负载假设的逐步打破，到周转时间与响应时间的经典博弈！甘特图手推 FIFO（护航效应）、SJF、STCF（抢占最优）、Round Robin（轮转权衡）以及 I/O 重叠并发利用。
-        </p>
-        <div class="tags">
-          <span class="tag">#OSTEP</span>
-          <span class="tag">#第7章</span>
-          <span class="tag">#CPU调度</span>
-          <span class="tag">#FIFO</span>
-          <span class="tag">#STCF</span>
-          <span class="tag">#RoundRobin</span>
-        </div>
-      </a>
-    </li>
-
-    <!-- 第 8 章 -->
-    <li>
-      <a href="/books/ostep-ch08-mlfq" class="post-card">
-        <div class="post-card-header">
-          <span class="post-category-badge" style="background: #2563eb; color: #ffffff; border: none;">第 8 章 · MLFQ 机制</span>
-          <span>2025-11-20</span>
-        </div>
-        <div class="post-title">
-          <span>OSTEP 第 8 章精读：调度机制之多级反馈队列（MLFQ）设计哲学与防作弊规则</span>
-          <span class="post-arrow" style="color: #2563eb;">→</span>
-        </div>
-        <p class="post-excerpt">
-          现代操作系统调度的无冕之王！从无水晶球的困境出发，推演 5 大黄金法则、饥饿问题、利用 I/O 漏洞作弊的攻击场景与防作弊配额记账重构，并剖析 Solaris、FreeBSD 与 Linux 的工程血脉。
-        </p>
-        <div class="tags">
-          <span class="tag">#OSTEP</span>
-          <span class="tag">#第8章</span>
-          <span class="tag">#MLFQ</span>
-          <span class="tag">#防作弊</span>
-          <span class="tag">#优先级提升</span>
-          <span class="tag">#调度器演进</span>
-        </div>
-      </a>
-    </li>
-
-    <!-- 第 9 章 -->
-    <li>
-      <a href="/books/ostep-ch09-lottery" class="post-card">
-        <div class="post-card-header">
-          <span class="post-category-badge" style="background: #2563eb; color: #ffffff; border: none;">第 9 章 · 比例份额调度</span>
-          <span>2025-11-20</span>
-        </div>
-        <div class="post-title">
-          <span>OSTEP 第 9 章精读：比例份额调度之彩票调度、步长调度与 Linux CFS</span>
-          <span class="post-arrow" style="color: #2563eb;">→</span>
-        </div>
-        <p class="post-excerpt">
-          操作系统的公平之秤！深入剖析随机化彩票机制（货币、转让、通胀），对比确定性步长调度（Stride Scheduling）的数学证明与状态困境，并揭开 Linux 完全公平调度器（CFS）的 vruntime 与红黑树底层机制。
-        </p>
-        <div class="tags">
-          <span class="tag">#OSTEP</span>
-          <span class="tag">#第9章</span>
-          <span class="tag">#比例份额调度</span>
-          <span class="tag">#彩票调度</span>
-          <span class="tag">#步长调度</span>
-          <span class="tag">#Linux CFS</span>
-        </div>
-      </a>
-    </li>
-
-    <!-- 第 10 章 -->
-    <li>
-      <a href="/books/ostep-ch10-multiprocessor" class="post-card">
-        <div class="post-card-header">
-          <span class="post-category-badge" style="background: #2563eb; color: #ffffff; border: none;">第 10 章 · 多核调度</span>
-          <span>2025-11-20</span>
-        </div>
-        <div class="post-title">
-          <span>OSTEP 第 10 章精读：多处理器调度（Multiprocessor Scheduling）与缓存一致性</span>
-          <span class="post-arrow" style="color: #2563eb;">→</span>
-        </div>
-        <p class="post-excerpt">
-          多核时代的调度终局！深入硬件私有 L1 缓存、MESI 总线嗅探与缓存亲和性，推演单队列调度（SQMS）的锁竞争瓶颈，对比多队列调度（MQMS）与工作窃取（Work Stealing）算法，彻底看懂 Linux 多核拓扑。
-        </p>
-        <div class="tags">
-          <span class="tag">#OSTEP</span>
-          <span class="tag">#第10章</span>
-          <span class="tag">#多处理器调度</span>
-          <span class="tag">#缓存一致性</span>
-          <span class="tag">#MESI</span>
-          <span class="tag">#工作窃取</span>
-          <span class="tag">#CPU虚拟化完结</span>
-        </div>
-      </a>
-    </li>
-
-    <!-- 第 13 章 · 内存虚拟化开篇 -->
-    <li>
-      <a href="/books/ostep-ch13-address-spaces" class="post-card" style="border-color: rgba(37, 99, 235, 0.4); background: linear-gradient(to right, #eff6ff 0%, #ffffff 100%);">
-        <div class="post-card-header">
-          <span class="post-category-badge" style="background: #2563eb; color: #ffffff; border: none;">第 13 章 · 内存开篇</span>
-          <span>2025-11-20</span>
-        </div>
-        <div class="post-title">
-          <span>OSTEP 第 13 章精读：地址空间抽象与内存虚拟化三大目标</span>
-          <span class="post-arrow" style="color: #2563eb;">→</span>
-        </div>
-        <p class="post-excerpt">
-          操作系统第二大支柱登场！从多道程序设计的物理内存危机，到地址空间（代码段、堆、栈）的宏大幻象，深入推演透明性、高效性与隔离性三大目标，并通过 C 代码实验窥探虚拟地址背后的物理真相。
-        </p>
-        <div class="tags">
-          <span class="tag">#OSTEP</span>
-          <span class="tag">#第13章</span>
-          <span class="tag">#内存虚拟化</span>
-          <span class="tag">#地址空间</span>
-          <span class="tag">#堆与栈</span>
-        </div>
-      </a>
-    </li>
-
-    <!-- 第 14 章 · 内存操作 API -->
-    <li>
-      <a href="/books/ostep-ch14-memory-api" class="post-card">
-        <div class="post-card-header">
-          <span class="post-category-badge" style="background: #2563eb; color: #ffffff; border: none;">第 14 章 · 内存 API</span>
-          <span>2025-11-20</span>
-        </div>
-        <div class="post-title">
-          <span>OSTEP 第 14 章精读：内存操作 API 避坑指南与 7 大致命错误全景剖析</span>
-          <span class="post-arrow" style="color: #2563eb;">→</span>
-        </div>
-        <p class="post-excerpt">
-          系统级 C 语言的生存法则！深入剖析栈与堆的分配哲学、malloc/free 隐藏头部元数据（Header），拆解缓冲区溢出、悬空指针、Double Free 等 7 大致命错误，并解密 brk、mmap 与 ASan 防御武器。
-        </p>
-        <div class="tags">
-          <span class="tag">#OSTEP</span>
-          <span class="tag">#第14章</span>
-          <span class="tag">#内存API</span>
-          <span class="tag">#malloc/free</span>
-          <span class="tag">#内存安全</span>
-          <span class="tag">#ASan</span>
-        </div>
-      </a>
-    </li>
-
-    <!-- 第 15 章 · 地址转换机制 -->
-    <li>
-      <a href="/books/ostep-ch15-address-translation" class="post-card">
-        <div class="post-card-header">
-          <span class="post-category-badge" style="background: #2563eb; color: #ffffff; border: none;">第 15 章 · 地址转换机制</span>
-          <span>2025-11-23</span>
-        </div>
-        <div class="post-title">
-          <span>OSTEP 第 15 章精读：机制：基于硬件的地址转换与基址界限寄存器</span>
-          <span class="post-arrow" style="color: #2563eb;">→</span>
-        </div>
-        <p class="post-excerpt">
-          内存世界的受限直接执行！深入基址与界限寄存器（Base and Bounds）的硬件重定位逻辑、PA=VA+Base 的极速转换与越界拦截，梳理进程创建、切换、异常时的内核协同，并剖析内部碎片的致命瓶颈。
-        </p>
-        <div class="tags">
-          <span class="tag">#OSTEP</span>
-          <span class="tag">#第15章</span>
-          <span class="tag">#地址转换</span>
-          <span class="tag">#基址界限寄存器</span>
-          <span class="tag">#MMU</span>
-          <span class="tag">#内部碎片</span>
-        </div>
-      </a>
-    </li>
-
-    <!-- 第 16 章 · 分段机制 -->
-    <li>
-      <a href="/books/ostep-ch16-segmentation" class="post-card">
-        <div class="post-card-header">
-          <span class="post-category-badge" style="background: #2563eb; color: #ffffff; border: none;">第 16 章 · 分段机制</span>
-          <span>2025-11-23</span>
-        </div>
-        <div class="post-title">
-          <span>OSTEP 第 16 章精读：分段机制（Segmentation）与外部碎片治理</span>
-          <span class="post-arrow" style="color: #2563eb;">→</span>
-        </div>
-        <p class="post-excerpt">
-          逻辑分立终结内部碎片！推导代码段、堆段与栈段的三对基址界限寄存器、显式与隐式分段选择位、栈段反向生长的负偏移计算、段共享与硬件保护位，并剖析外部碎片（External Fragmentation）的终极困局。
-        </p>
-        <div class="tags">
-          <span class="tag">#OSTEP</span>
-          <span class="tag">#第16章</span>
-          <span class="tag">#分段机制</span>
-          <span class="tag">#段寄存器</span>
-          <span class="tag">#外部碎片</span>
-          <span class="tag">#代码共享</span>
-        </div>
-      </a>
-    </li>
-
-    <!-- 第 17 章 · 空闲空间管理 -->
-    <li>
-      <a href="/books/ostep-ch17-free-space" class="post-card">
-        <div class="post-card-header">
-          <span class="post-category-badge" style="background: #2563eb; color: #ffffff; border: none;">第 17 章 · 空闲空间管理</span>
-          <span>2025-11-23</span>
-        </div>
-        <div class="post-title">
-          <span>OSTEP 第 17 章精读：空闲空间管理（Free-Space Management）与内存分配器算法全推演</span>
-          <span class="post-arrow" style="color: #2563eb;">→</span>
-        </div>
-        <p class="post-excerpt">
-          解密 C 语言底层内存分配器的灵魂！推导分割（Splitting）与合并（Coalescing）机制、free(ptr) 隐藏 Header 元数据、寄生嵌入式链表拓扑，对比 Best/Worst/First/Next-fit，并推演内核 SLAB 隔离链表与伙伴算法（Buddy Allocator）的异或奇迹。
-        </p>
-        <div class="tags">
-          <span class="tag">#OSTEP</span>
-          <span class="tag">#第17章</span>
-          <span class="tag">#空闲空间管理</span>
-          <span class="tag">#malloc底层</span>
-          <span class="tag">#Header元数据</span>
-          <span class="tag">#伙伴算法</span>
-        </div>
-      </a>
-    </li>
-
-    <!-- 第 18 章 · 分页机制 -->
-    <li>
-      <a href="/books/ostep-ch18-paging" class="post-card">
-        <div class="post-card-header">
-          <span class="post-category-badge" style="background: #2563eb; color: #ffffff; border: none;">第 18 章 · 分页机制</span>
-          <span>2025-11-23</span>
-        </div>
-        <div class="post-title">
-          <span>OSTEP 第 18 章精读：分页机制（Paging: Introduction）全推演与页表数学模型</span>
-          <span class="post-arrow" style="color: #2563eb;">→</span>
-        </div>
-        <p class="post-excerpt">
-          固定尺寸单元终结外部碎片！手推虚拟地址（VPN + Offset）到物理地址（PFN + Offset）的比特切分数学运算；直击 32 位系统 4MB 线性页表空间膨胀黑洞；微观解析 Valid、Dirty、Present、Protection 等 PTE 比特位，并推演访问延迟翻倍危机。
-        </p>
-        <div class="tags">
-          <span class="tag">#OSTEP</span>
-          <span class="tag">#第18章</span>
-          <span class="tag">#分页机制</span>
-          <span class="tag">#VPN与PFN</span>
-          <span class="tag">#页表项PTE</span>
-          <span class="tag">#PTBR</span>
-        </div>
-      </a>
-    </li>
-
-    <!-- 教材总览 -->
-    <li>
-      <a href="/books/ostep-guide" class="post-card">
-        <div class="post-card-header">
-          <span class="post-category-badge">教材总览</span>
-          <span>2025-11-19</span>
-        </div>
-        <div class="post-title">
-          <span>OSTEP 导读：为什么这是最好的 OS 入门书</span>
-          <span class="post-arrow">→</span>
-        </div>
-        <p class="post-excerpt">
-          Operating Systems: Three Easy Pieces 以虚拟化、并发、持久化三大主线贯穿全书，免费在线阅读，配有丰富的命令行模拟器练习。
-        </p>
-        <div class="tags">
-          <span class="tag">#OSTEP</span>
-          <span class="tag">#入门</span>
-          <span class="tag">#教材导读</span>
-        </div>
-      </a>
-    </li>
-  </ul>
+  {sections.map(([id, group]) => (
+    <section class="book-section" aria-labelledby={id}>
+      <h2 id={id}>{group.title}</h2>
+      <PostList posts={group.posts} />
+    </section>
+  ))}
 </Base>
+
+<style>
+  .book-section + .book-section {
+    margin-top: 2.25rem;
+  }
+
+  h2 {
+    color: var(--color-text);
+    font-size: 1.3rem;
+  }
+</style>

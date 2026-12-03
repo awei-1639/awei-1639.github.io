@@ -1,0 +1,176 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { posts, postSections } from '../lib/posts';
+---
+
+<Base title="全部文章" description="按发布时间浏览 OS Learn 的全部书籍、课程、项目、评测与学习路线笔记。">
+  <header class="page-header">
+    <h1>全部文章</h1>
+    <p class="subtitle">按发布时间从新到旧排列。</p>
+  </header>
+
+  <div id="archive-search">
+    <form class="archive-filters" aria-label="搜索文章" role="search" hidden>
+      <label class="search-field">
+        <span>关键词</span>
+        <input type="search" name="q" placeholder="例如 页表、TLB、xv6" />
+      </label>
+      <label class="search-field">
+        <span>栏目</span>
+        <select name="section">
+          <option value="">全部栏目</option>
+          {Object.entries(postSections).map(([value, label]) => <option value={value}>{label}</option>)}
+        </select>
+      </label>
+      <button type="submit">搜索</button>
+    </form>
+    <p class="search-status" role="status"></p>
+    <PostList {posts} compact showSection filterable />
+  </div>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#archive-search form');
+  const query = form?.querySelector<HTMLInputElement>('input[name="q"]');
+  const section = form?.querySelector<HTMLSelectElement>('select[name="section"]');
+  const status = document.querySelector('#archive-search [role="status"]');
+
+  if (form && query && section && status) {
+    const normalize = (text: string) => text.normalize('NFKC').toLowerCase().trim();
+    const rows = Array.from(document.querySelectorAll<HTMLLIElement>('#archive-search [data-search-terms]'), (row) => ({
+      row,
+      section: row.dataset.section,
+      terms: normalize(row.dataset.searchTerms ?? ''),
+    }));
+
+    const filterPosts = () => {
+      const keywords = normalize(query.value).split(/\s+/).filter(Boolean);
+      const selectedSection = section.value;
+      let count = 0;
+
+      for (const entry of rows) {
+        const matches = (!selectedSection || selectedSection === entry.section) &&
+          keywords.every((word) => entry.terms.includes(word));
+        entry.row.hidden = !matches;
+        if (matches) count++;
+      }
+
+      status.textContent = count ? `共 ${count} 篇文章` : '没有匹配的文章。试试其他关键词或栏目。';
+    };
+
+    const updateUrl = () => {
+      const url = new URL(window.location.href);
+      for (const field of [query, section]) {
+        const value = field.value.trim();
+        if (value) url.searchParams.set(field.name, value);
+        else url.searchParams.delete(field.name);
+      }
+      if (url.href !== window.location.href) history.replaceState(history.state, '', url);
+    };
+
+    const readUrl = () => {
+      const params = new URLSearchParams(window.location.search);
+      query.value = params.get('q') ?? '';
+      section.value = params.get('section') ?? '';
+      if (section.selectedIndex === -1) section.value = '';
+      filterPosts();
+    };
+
+    query.addEventListener('input', (event) => {
+      if (!(event instanceof InputEvent) || !event.isComposing) filterPosts();
+    });
+    query.addEventListener('compositionend', filterPosts);
+    query.addEventListener('change', updateUrl);
+    section.addEventListener('change', () => {
+      filterPosts();
+      updateUrl();
+    });
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      filterPosts();
+      updateUrl();
+    });
+    window.addEventListener('popstate', readUrl);
+    readUrl();
+    form.hidden = false;
+  }
+</script>
+
+<style>
+  #archive-search {
+    scroll-margin-top: calc(var(--nav-height) + 1rem);
+  }
+
+  .archive-filters:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(8rem, auto) auto;
+    align-items: end;
+    gap: 0.75rem;
+  }
+
+  .search-field {
+    display: grid;
+    gap: 0.3rem;
+    color: var(--color-text-secondary);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  input,
+  select,
+  button {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-card-bg);
+    color: var(--color-text);
+    font: inherit;
+  }
+
+  input::placeholder {
+    color: var(--color-text-secondary);
+  }
+
+  :global([data-theme="dark"]) input,
+  :global([data-theme="dark"]) select {
+    color-scheme: dark;
+  }
+
+  button {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-bg);
+    cursor: pointer;
+    font-weight: 650;
+  }
+
+  button:hover {
+    border-color: var(--color-accent-hover);
+    background: var(--color-accent-hover);
+  }
+
+  :is(input, select, button):focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .search-status:not(:empty) {
+    margin-top: 0.85rem;
+    color: var(--color-text-secondary);
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 520px) {
+    .archive-filters:not([hidden]) {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .search-field:first-child {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

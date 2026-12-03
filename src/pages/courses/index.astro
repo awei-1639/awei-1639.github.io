@@ -1,5 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { posts } from '../../lib/posts';
+
+const sectionPosts = posts.filter((post) => post.section === 'courses');
 ---
 
 <Base title="课程讲解" description="操作系统公开课的笔记与 Lab 解析">
@@ -8,70 +12,5 @@ import Base from '../../layouts/Base.astro';
     <p class="subtitle">优质公开课的精读笔记、Lab 攻关解析与学习建议</p>
   </header>
 
-  <ul class="post-list">
-    <li>
-      <a href="/courses/mit-6s081-walkthrough-guide" class="post-card" style="border-color: rgba(37, 99, 235, 0.4); background: linear-gradient(to right, #eff6ff 0%, #ffffff 100%);">
-        <div class="post-card-header">
-          <span class="post-category-badge" style="background: #2563eb; color: #ffffff; border: none;">⭐ 课程攻坚指南</span>
-          <span>2025-11-20</span>
-        </div>
-        <div class="post-title">
-          <span>MIT 6.S081 从零起步与通关指南：Lab 攻关策略与防劝退手册</span>
-          <span class="post-arrow" style="color: #2563eb;">→</span>
-        </div>
-        <p class="post-excerpt">
-          拆解全部 11 个 Lab 的难度梯队、代码依赖网络与核心踩坑点，附针对自学者的攻坚路线图与卡壳自救指南。
-        </p>
-        <div class="tags">
-          <span class="tag">#MIT 6.S081</span>
-          <span class="tag">#通关攻略</span>
-          <span class="tag">#难度分析</span>
-          <span class="tag">#防劝退</span>
-        </div>
-      </a>
-    </li>
-
-    <li>
-      <a href="/courses/mit-6s081-lab1-system-calls" class="post-card">
-        <div class="post-card-header">
-          <span class="post-category-badge">实操全解</span>
-          <span>2025-11-20</span>
-        </div>
-        <div class="post-title">
-          <span>深入内核态第一战：MIT 6.S081 Lab 1 System Calls 源码级全解</span>
-          <span class="post-arrow">→</span>
-        </div>
-        <p class="post-excerpt">
-          从用户态 ecall 到内核表驱动分发！手把手带你在 xv6 中实现 trace 与 sysinfo，彻底搞懂系统调用的穿透链路与 copyout 内存安全。
-        </p>
-        <div class="tags">
-          <span class="tag">#MIT 6.S081</span>
-          <span class="tag">#xv6</span>
-          <span class="tag">#System Calls</span>
-          <span class="tag">#Lab 1</span>
-        </div>
-      </a>
-    </li>
-
-    <li>
-      <a href="/courses/mit-6s081-overview" class="post-card">
-        <div class="post-card-header">
-          <span class="post-category-badge">公开课精读</span>
-          <span>2025-11-19</span>
-        </div>
-        <div class="post-title">
-          <span>MIT 6.S081 课程概览与 Lab 攻略总纲</span>
-          <span class="post-arrow">→</span>
-        </div>
-        <p class="post-excerpt">
-          基于 xv6 教学内核的 MIT 经典操作系统工程课。每个 Lab 都要你亲手改内核代码，是学 OS 最有效的实战路径之一。
-        </p>
-        <div class="tags">
-          <span class="tag">#MIT 6.S081</span>
-          <span class="tag">#xv6</span>
-          <span class="tag">#Lab</span>
-        </div>
-      </a>
-    </li>
-  </ul>
+  <PostList posts={sectionPosts} featuredUrl="/courses/mit-6s081-walkthrough-guide" />
 </Base>

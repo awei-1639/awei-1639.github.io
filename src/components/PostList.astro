@@ -1,0 +1,85 @@
+---
+import { postSections } from '../lib/posts';
+import type { PostSummary } from '../lib/posts';
+
+interface Props {
+  posts: PostSummary[];
+  compact?: boolean;
+  showSection?: boolean;
+  featuredUrl?: string;
+  filterable?: boolean;
+}
+
+const { posts, compact = false, showSection = false, featuredUrl, filterable = false } = Astro.props;
+---
+
+<ul class:list={['post-list', { 'post-list-compact': compact }]} role="list">
+  {posts.map((post) => (
+    <li
+      data-section={filterable ? post.section : undefined}
+      data-search-terms={filterable ? [post.title, post.description, ...post.tags].join(' ') : undefined}
+    >
+      <a class:list={['post-card', { 'post-card-featured': post.url === featuredUrl }]} href={post.url}>
+        {(showSection || post.date || post.url === featuredUrl) && (
+          <div class="post-card-header">
+            {post.url === featuredUrl ? (
+              <span class="post-category-badge">推荐阅读</span>
+            ) : showSection && (
+              <span class="post-category-badge">{postSections[post.section]}</span>
+            )}
+            {post.date && <time datetime={post.date}>{post.date}</time>}
+          </div>
+        )}
+        <div class="post-title">
+          <span>{post.title}</span>
+          <span class="post-arrow" aria-hidden="true">→</span>
+        </div>
+        {!compact && post.description && <p class="post-excerpt">{post.description}</p>}
+        {!compact && post.tags.length > 0 && (
+          <div class="tags">
+            {post.tags.slice(0, 4).map((tag) => <span class="tag">#{tag}</span>)}
+          </div>
+        )}
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .post-card-header {
+    flex-wrap: wrap;
+    gap: 0.4rem 0.75rem;
+    color: var(--color-text-secondary);
+  }
+
+  .post-card-header time {
+    margin-inline-start: auto;
+  }
+
+  .post-title {
+    margin-bottom: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .post-excerpt {
+    margin-top: 0.5rem;
+  }
+
+  .post-card-featured {
+    background: var(--color-accent-light);
+    border-color: var(--color-border-hover);
+  }
+
+  .post-list-compact {
+    gap: 0.65rem;
+  }
+
+  .post-list-compact .post-card {
+    padding-block: 0.9rem;
+  }
+
+  .post-card:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+</style>
